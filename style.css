@@ -1,0 +1,201 @@
+/* =====================================================================
+   KASHI · ESTILOS
+   Edita este archivo para cambiar cómo se ve la app. No toca la lógica.
+
+   MAPA
+   1. Diseño central   → colores, tipografías, redondeos (empieza aquí)
+   2. Base             → reglas generales
+   3. Buscar y Favoritas
+   4. Barra de pestañas (abajo)
+   5. Pantalla de canción → letra, furigana, karaoke, controles
+   6. Botones pequeños (.pill)
+   7. Pegar letra
+   8. Menú de palabra (hoja que sube al tocar una palabra)
+   9. Diagnóstico (temporal)
+
+   Consejo: cambia un valor a la vez y revisa cómo queda.
+   ===================================================================== */
+
+
+/* ---------------------------------------------------------------------
+   1. DISEÑO CENTRAL  (modo oscuro; el modo claro está justo abajo)
+   --------------------------------------------------------------------- */
+:root{
+  /* Colores */
+  --bg:#14172b;               /* fondo de las pantallas */
+  --surf:#1d2140;             /* barras, tarjetas y cuadros */
+  --line:#2d3260;             /* bordes y líneas finas */
+  --ink:#ece9f7;              /* texto principal */
+  --dim:#9296bd;              /* texto apagado (artista, furigana, ayudas) */
+  --hot:#e4465b;              /* color de acento: botón Buscar, play, línea activa */
+  --hotsoft:rgba(228,70,91,.15);  /* acento suave: línea activa del karaoke, toques */
+  --on-hot:#ffffff;           /* texto sobre el color de acento */
+
+  /* Redondeo de las esquinas */
+  --r:12px;                   /* campos, tarjetas, botón Buscar */
+  --r-sm:10px;                /* botones pequeños (.pill) */
+  --r-lg:16px;                /* hoja del menú de palabra */
+
+  /* Tipografías */
+  --ui:system-ui,-apple-system,"Hiragino Sans","Noto Sans JP",sans-serif;   /* interfaz */
+  --jp:"Shippori Mincho B1","Hiragino Mincho ProN","Yu Mincho","Noto Serif JP",serif;  /* letra */
+
+  /* Letra */
+  --fs:22px;                  /* tamaño de la letra (los botones A− y A+ lo cambian) */
+  --lh:2.35;                  /* altura de línea de la letra con furigana */
+  --lh-nofuri:1.9;            /* altura de línea cuando el furigana está apagado */
+
+  color-scheme:dark;
+}
+
+/* Modo claro (cuando el iPhone está en modo claro). Mismos nombres, otros valores. */
+@media (prefers-color-scheme:light){
+  :root{
+    --bg:#f5f3fa; --surf:#ffffff; --line:#dcd8ec; --ink:#1a1d3a; --dim:#666b95;
+    --hot:#c9304a; --hotsoft:rgba(201,48,74,.10); --on-hot:#ffffff;
+    color-scheme:light;
+  }
+}
+
+
+/* ---------------------------------------------------------------------
+   2. BASE
+   --------------------------------------------------------------------- */
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
+html,body{height:100%;margin:0;background:var(--bg);color:var(--ink);font-family:var(--ui);overscroll-behavior:none}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+button:focus-visible,input:focus-visible{outline:2px solid var(--hot);outline-offset:2px}
+a.pill{display:inline-block;text-decoration:none;color:inherit}
+
+
+/* ---------------------------------------------------------------------
+   3. BUSCAR Y FAVORITAS
+   --------------------------------------------------------------------- */
+#app{position:fixed;top:0;left:0;right:0;height:100%;display:flex;flex-direction:column;padding-top:env(safe-area-inset-top,0px)}
+.view{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:0 16px 24px}   /* 16px = margen lateral */
+.top{position:sticky;top:0;background:var(--bg);padding:14px 0 12px;z-index:2}
+.top h1{margin:0;font-size:22px;font-weight:650}      /* título "Favoritas" */
+
+/* Barra de búsqueda */
+#sf{display:flex;gap:8px}
+.sbox{position:relative;flex:1;min-width:0}
+#q::-webkit-search-cancel-button{-webkit-appearance:none;appearance:none}
+#q{width:100%;padding:12px 46px 12px 14px;font:inherit;font-size:17px;border-radius:var(--r);border:1px solid var(--line);background:var(--surf);color:var(--ink)}
+#qclear{position:absolute;right:6px;top:50%;transform:translateY(-50%);width:36px;height:36px;border-radius:50%;font-size:16px;color:var(--dim)}
+#qclear:active{background:var(--hotsoft)}
+#sf button{padding:0 16px;border-radius:var(--r);background:var(--hot);color:var(--on-hot);font-weight:600}   /* botón Buscar */
+
+/* Fila con "Pegar letra" y el número de versión */
+.tools{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:12px}
+#ver{font-size:12px;color:var(--dim);white-space:nowrap}
+
+/* Resultados */
+.list{display:flex;flex-direction:column;gap:8px}      /* separación entre tarjetas */
+.card{display:block;width:100%;text-align:left;padding:12px 14px;border-radius:var(--r);background:var(--surf);border:1px solid var(--line)}
+.card:active{background:var(--hotsoft)}
+.card b{display:block;font-size:16px;font-weight:600;line-height:1.35}     /* título de la canción */
+.card span{display:block;color:var(--dim);font-size:14px;margin-top:2px}   /* artista · álbum */
+.card i{font-style:normal;font-size:12px;color:var(--hot);margin-left:6px} /* etiqueta "karaoke" */
+.msg{color:var(--dim);padding:28px 4px;line-height:1.5}
+.links{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 12px}   /* botones Uta-Net, J-Lyric, Google */
+
+
+/* ---------------------------------------------------------------------
+   4. BARRA DE PESTAÑAS (abajo: Buscar / Favoritas)
+   --------------------------------------------------------------------- */
+.tabs{display:flex;border-top:1px solid var(--line);background:var(--surf);padding-bottom:env(safe-area-inset-bottom,0px)}
+.tabs button{flex:1;padding:14px 0;font-size:15px;color:var(--dim)}
+.tabs button[aria-current="page"]{color:var(--ink);font-weight:650;box-shadow:inset 0 2px 0 var(--hot)}   /* pestaña activa */
+
+
+/* ---------------------------------------------------------------------
+   5. PANTALLA DE CANCIÓN
+   --------------------------------------------------------------------- */
+#v-song{position:fixed;top:0;left:0;right:0;height:100%;display:flex;flex-direction:column;background:var(--bg);z-index:10;padding-top:env(safe-area-inset-top,0px)}
+
+/* Encabezado: volver, título, corazón */
+.stop{display:flex;align-items:center;gap:6px;padding:8px 8px 8px 4px;border-bottom:1px solid var(--line)}
+.stop .ic{width:44px;height:44px;font-size:26px;line-height:1;border-radius:var(--r)}
+.stop .meta{flex:1;min-width:0}
+.stop .meta b{display:block;font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.stop .meta span{display:block;font-size:13px;color:var(--dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#fav[aria-pressed="true"]{color:var(--hot)}     /* corazón activo */
+
+/* Letra */
+#lyrics{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:20px 20px 45vh;font-family:var(--jp);font-size:var(--fs);line-height:var(--lh);font-weight:500;
+        user-select:text;-webkit-user-select:text;-webkit-touch-callout:default}
+#fstat{font-family:var(--ui);font-size:13px;color:var(--dim);line-height:1.4;margin-bottom:10px}   /* avisos sobre la letra */
+.ln{margin:0 0 .55em;padding:2px 10px;border-left:3px solid transparent;border-radius:4px;overflow-wrap:anywhere}   /* cada línea */
+.ln.gap{height:.9em;margin:0}
+ruby rt{font-size:.5em;font-weight:500;color:var(--dim);letter-spacing:.02em}   /* furigana */
+.nofuri rt{display:none}
+.nofuri .ln{line-height:var(--lh-nofuri)}
+.w.sel{background:var(--hotsoft);border-radius:4px;box-shadow:0 0 0 2px var(--hotsoft)}   /* palabra tocada */
+
+/* Modo karaoke */
+.karaoke .ln{opacity:.36;transition:opacity .2s}                     /* líneas que no son la actual */
+.karaoke .ln.now{opacity:1;background:var(--hotsoft);border-left-color:var(--hot)}   /* línea actual */
+.karaoke .ln.now rt{color:var(--ink)}
+@media (prefers-reduced-motion:reduce){.karaoke .ln{transition:none}}
+
+/* Controles de abajo */
+.deck{border-top:1px solid var(--line);background:var(--surf);padding:10px 12px calc(10px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;gap:10px}
+.row{display:flex;gap:8px;justify-content:space-between}     /* fila: ふりがな, A−, A+, Karaoke */
+#kbar{display:flex;flex-direction:column;gap:8px}              /* barra del karaoke */
+.krow{display:flex;align-items:center;gap:8px}
+.krow .sp{flex:1}
+.adj .pill{flex:1;padding:12px 8px}                            /* Más pronto / Más tarde */
+.adj #off{min-width:60px}
+#off{font-size:12px;color:var(--dim);text-align:center;min-width:44px;font-variant-numeric:tabular-nums}
+#play{width:52px;height:52px;border-radius:50%;background:var(--hot);color:var(--on-hot);font-size:20px}   /* botón ▶ */
+#clock{min-width:56px;font-variant-numeric:tabular-nums;font-size:18px;font-weight:600}
+.toast{position:fixed;left:50%;bottom:calc(150px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 14px;border-radius:var(--r-sm);font-size:14px;z-index:20;max-width:88vw;text-align:center}
+
+
+/* ---------------------------------------------------------------------
+   6. BOTONES PEQUEÑOS (.pill): ふりがな, A−, A+, Karaoke, Reiniciar, etc.
+   --------------------------------------------------------------------- */
+.pill{padding:10px 12px;border-radius:var(--r-sm);border:1px solid var(--line);font-size:14px;white-space:nowrap}
+.pill[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}   /* botón activado */
+.pill:disabled{opacity:.4}
+
+
+/* ---------------------------------------------------------------------
+   7. PEGAR LETRA
+   --------------------------------------------------------------------- */
+#v-paste{position:fixed;top:0;left:0;right:0;height:100%;z-index:11;background:var(--bg);display:flex;flex-direction:column;padding-top:env(safe-area-inset-top,0px)}
+#pform{flex:1;display:flex;flex-direction:column;gap:10px;padding:14px 16px calc(14px + env(safe-area-inset-bottom,0px));min-height:0}
+#pform input,#pform textarea{font:inherit;font-size:17px;padding:12px 14px;border-radius:var(--r);border:1px solid var(--line);background:var(--surf);color:var(--ink)}
+#pform textarea{flex:1;resize:none;font-family:var(--jp)}
+#pform .go{padding:14px;border-radius:var(--r);background:var(--hot);color:var(--on-hot);font-weight:600}   /* "Abrir con furigana" */
+#pmsg{font-size:13px;color:var(--dim);line-height:1.4}
+
+
+/* ---------------------------------------------------------------------
+   8. MENÚ DE PALABRA (al tocar una palabra de la letra)
+   --------------------------------------------------------------------- */
+#wsheet{position:fixed;left:0;right:0;bottom:0;z-index:30;background:var(--surf);border-top:1px solid var(--line);border-radius:var(--r-lg) var(--r-lg) 0 0;padding:12px 16px calc(14px + env(safe-area-inset-bottom,0px));box-shadow:0 -8px 24px rgba(0,0,0,.35);max-height:60vh;overflow-y:auto}
+.wh{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px}
+.wt b{font-family:var(--jp);font-size:24px;font-weight:700;margin-right:10px}    /* la palabra */
+.wt span{color:var(--dim);font-size:15px}                                        /* su lectura */
+.ic2{width:40px;height:40px;border-radius:var(--r-sm);font-size:18px;color:var(--dim)}   /* botón ✕ */
+.wbtns{display:flex;gap:8px}
+.wbtns .pill{flex:1;padding:12px 8px}
+#wbody{margin-top:12px;font-size:15px;line-height:1.5}
+#wbody p{margin:0 0 10px}
+#wbody input{width:100%;font:inherit;font-size:18px;padding:12px 14px;border-radius:var(--r);border:1px solid var(--line);background:var(--bg);color:var(--ink);margin-bottom:8px}
+#wbody .row2{display:flex;gap:8px;margin-bottom:8px}
+#wbody .row2 .pill{flex:1;padding:12px 8px}
+#wbody .go{background:var(--hot);color:var(--on-hot);border-color:var(--hot)}
+#wbody .hint{color:var(--dim);font-size:13px}
+.def{margin:0 0 12px}                           /* una entrada del diccionario */
+.def b{font-family:var(--jp);font-size:17px}
+.def .k{color:var(--dim);font-size:13px}
+.def ol{margin:4px 0 0;padding-left:20px}
+
+
+/* ---------------------------------------------------------------------
+   9. DIAGNÓSTICO (temporal; solo se ve si el furigana falla al cargar)
+   --------------------------------------------------------------------- */
+#fdiag{font-family:ui-monospace,Menlo,monospace;font-size:11px;line-height:1.45;white-space:pre-wrap;color:var(--dim);background:var(--surf);border:1px solid var(--line);border-radius:8px;padding:8px 10px;margin:0 0 12px;user-select:text;-webkit-user-select:text;overflow-wrap:anywhere}

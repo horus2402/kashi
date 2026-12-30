@@ -15,112 +15,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho+B1:wght@500;700&display=swap" rel="stylesheet">
-<style>
-:root{
-  --bg:#14172b; --surf:#1d2140; --line:#2d3260; --ink:#ece9f7; --dim:#9296bd; --hot:#e4465b;
-  --hotsoft:rgba(228,70,91,.15);
-  --ui:system-ui,-apple-system,"Hiragino Sans","Noto Sans JP",sans-serif;
-  --jp:"Shippori Mincho B1","Hiragino Mincho ProN","Yu Mincho","Noto Serif JP",serif;
-  --fs:22px;
-  color-scheme:dark;
-}
-@media (prefers-color-scheme:light){
-  :root{--bg:#f5f3fa;--surf:#ffffff;--line:#dcd8ec;--ink:#1a1d3a;--dim:#666b95;--hot:#c9304a;--hotsoft:rgba(201,48,74,.10);color-scheme:light}
-}
-*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-[hidden]{display:none!important}
-html,body{height:100%;margin:0;background:var(--bg);color:var(--ink);font-family:var(--ui);overscroll-behavior:none}
-button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
-button:focus-visible,input:focus-visible{outline:2px solid var(--hot);outline-offset:2px}
-
-/* ---------- vistas principales ---------- */
-#app{position:fixed;top:0;left:0;right:0;height:100%;display:flex;flex-direction:column;padding-top:env(safe-area-inset-top,0px)}
-.view{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:0 16px 24px}
-.top{position:sticky;top:0;background:var(--bg);padding:14px 0 12px;z-index:2}
-.top h1{margin:0;font-size:22px;font-weight:650}
-#sf{display:flex;gap:8px}
-#q::-webkit-search-cancel-button{-webkit-appearance:none;appearance:none}
-.sbox{position:relative;flex:1;min-width:0}
-#qclear{position:absolute;right:6px;top:50%;transform:translateY(-50%);width:36px;height:36px;border-radius:50%;font-size:16px;color:var(--dim)}
-#qclear:active{background:var(--hotsoft)}
-#q{width:100%;padding-right:46px;font:inherit;font-size:17px;padding-top:12px;padding-bottom:12px;padding-left:14px;border-radius:12px;border:1px solid var(--line);background:var(--surf);color:var(--ink)}
-#sf button{padding:0 16px;border-radius:12px;background:var(--hot);color:#fff;font-weight:600}
-.list{display:flex;flex-direction:column;gap:8px}
-.card{display:block;width:100%;text-align:left;padding:12px 14px;border-radius:12px;background:var(--surf);border:1px solid var(--line)}
-.card:active{background:var(--hotsoft)}
-.card b{display:block;font-size:16px;font-weight:600;line-height:1.35}
-.card span{display:block;color:var(--dim);font-size:14px;margin-top:2px}
-.card i{font-style:normal;font-size:12px;color:var(--hot);margin-left:6px}
-.msg{color:var(--dim);padding:28px 4px;line-height:1.5}
-.tabs{display:flex;border-top:1px solid var(--line);background:var(--surf);padding-bottom:env(safe-area-inset-bottom,0px)}
-.tabs button{flex:1;padding:14px 0;font-size:15px;color:var(--dim)}
-.tabs button[aria-current="page"]{color:var(--ink);font-weight:650;box-shadow:inset 0 2px 0 var(--hot)}
-
-/* ---------- vista de canción ---------- */
-#v-song{position:fixed;top:0;left:0;right:0;height:100%;display:flex;flex-direction:column;background:var(--bg);z-index:10;padding-top:env(safe-area-inset-top,0px)}
-.stop{display:flex;align-items:center;gap:6px;padding:8px 8px 8px 4px;border-bottom:1px solid var(--line)}
-.stop .ic{width:44px;height:44px;font-size:26px;line-height:1;border-radius:12px}
-.stop .meta{flex:1;min-width:0}
-.stop .meta b{display:block;font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.stop .meta span{display:block;font-size:13px;color:var(--dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#fav[aria-pressed="true"]{color:var(--hot)}
-#lyrics{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:20px 20px 45vh;font-family:var(--jp);font-size:var(--fs);line-height:2.35;font-weight:500}
-#lyrics{user-select:text;-webkit-user-select:text;-webkit-touch-callout:default}
-#fdiag{font-family:ui-monospace,Menlo,monospace;font-size:11px;line-height:1.45;white-space:pre-wrap;color:var(--dim);background:var(--surf);border:1px solid var(--line);border-radius:8px;padding:8px 10px;margin:0 0 12px;user-select:text;-webkit-user-select:text;overflow-wrap:anywhere}
-#fstat{font-family:var(--ui);font-size:13px;color:var(--dim);line-height:1.4;margin-bottom:10px}
-.ln{margin:0 0 .55em;padding:2px 10px;border-left:3px solid transparent;border-radius:4px;overflow-wrap:anywhere}
-.ln.gap{height:.9em;margin:0}
-ruby rt{font-size:.5em;font-weight:500;color:var(--dim);letter-spacing:.02em}
-.nofuri rt{display:none}
-.nofuri .ln{line-height:1.9}
-.karaoke .ln{opacity:.36;transition:opacity .2s}
-.karaoke .ln.now{opacity:1;background:var(--hotsoft);border-left-color:var(--hot)}
-.karaoke .ln.now rt{color:var(--ink)}
-.deck{border-top:1px solid var(--line);background:var(--surf);padding:10px 12px calc(10px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;gap:10px}
-#kbar{display:flex;flex-direction:column;gap:8px}
-.krow{display:flex;align-items:center;gap:8px}
-.adj .pill{flex:1;padding:12px 8px}
-.adj #off{min-width:60px}
-#play{width:52px;height:52px;border-radius:50%;background:var(--hot);color:#fff;font-size:20px}
-#clock{min-width:56px;font-variant-numeric:tabular-nums;font-size:18px;font-weight:600}
-.krow .sp{flex:1}
-.pill{padding:10px 12px;border-radius:10px;border:1px solid var(--line);font-size:14px;white-space:nowrap}
-.pill[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
-.pill:disabled{opacity:.4}
-.row{display:flex;gap:8px;justify-content:space-between}
-#off{font-size:12px;color:var(--dim);text-align:center;min-width:44px;font-variant-numeric:tabular-nums}
-.toast{position:fixed;left:50%;bottom:calc(150px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 14px;border-radius:10px;font-size:14px;z-index:20;max-width:88vw;text-align:center}
-@media (prefers-reduced-motion:reduce){.karaoke .ln{transition:none}}
-#v-paste{position:fixed;top:0;left:0;right:0;height:100%;z-index:11;background:var(--bg);display:flex;flex-direction:column;padding-top:env(safe-area-inset-top,0px)}
-#pform{flex:1;display:flex;flex-direction:column;gap:10px;padding:14px 16px calc(14px + env(safe-area-inset-bottom,0px));min-height:0}
-#pform input,#pform textarea{font:inherit;font-size:17px;padding:12px 14px;border-radius:12px;border:1px solid var(--line);background:var(--surf);color:var(--ink)}
-#pform textarea{flex:1;resize:none;font-family:var(--jp)}
-#pform .go{padding:14px;border-radius:12px;background:var(--hot);color:#fff;font-weight:600}
-a.pill{display:inline-block;text-decoration:none;color:inherit}
-.links{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 12px}
-#pmsg{font-size:13px;color:var(--dim);line-height:1.4}
-#wsheet{position:fixed;left:0;right:0;bottom:0;z-index:30;background:var(--surf);border-top:1px solid var(--line);border-radius:16px 16px 0 0;padding:12px 16px calc(14px + env(safe-area-inset-bottom,0px));box-shadow:0 -8px 24px rgba(0,0,0,.35);max-height:60vh;overflow-y:auto}
-.wh{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px}
-.wt b{font-family:var(--jp);font-size:24px;font-weight:700;margin-right:10px}
-.wt span{color:var(--dim);font-size:15px}
-.ic2{width:40px;height:40px;border-radius:10px;font-size:18px;color:var(--dim)}
-.wbtns{display:flex;gap:8px}
-.wbtns .pill{flex:1;padding:12px 8px}
-#wbody{margin-top:12px;font-size:15px;line-height:1.5}
-#wbody p{margin:0 0 10px}
-#wbody input{width:100%;font:inherit;font-size:18px;padding:12px 14px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);margin-bottom:8px}
-#wbody .row2{display:flex;gap:8px;margin-bottom:8px}
-#wbody .row2 .pill{flex:1;padding:12px 8px}
-#wbody .go{background:var(--hot);color:#fff;border-color:var(--hot)}
-#wbody .hint{color:var(--dim);font-size:13px}
-.def{margin:0 0 12px}
-.def b{font-family:var(--jp);font-size:17px}
-.def .k{color:var(--dim);font-size:13px}
-.def ol{margin:4px 0 0;padding-left:20px}
-.w.sel{background:var(--hotsoft);border-radius:4px;box-shadow:0 0 0 2px var(--hotsoft)}
-.tools{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:12px}
-#ver{font-size:12px;color:var(--dim);white-space:nowrap}
-</style>
+<link rel="stylesheet" href="style.css">
 </head>
 <body>
 <main id="app">
@@ -134,7 +29,7 @@ a.pill{display:inline-block;text-decoration:none;color:inherit}
         <button type="submit">Buscar</button>
       </form>
     </header>
-    <div class="tools"><button id="paste" class="pill" type="button">Pegar letra manualmente</button><span id="ver">v1 · 30 dic 2026</span></div>
+    <div class="tools"><button id="paste" class="pill" type="button">Pegar letra manualmente</button><span id="ver">v2 · 30 dic 2026</span></div>
     <div id="results" class="list"><p class="msg">Escribe el nombre de una canción, en japonés o en romaji. Para resultados más precisos agrega el artista.</p></div>
   </section>
 
