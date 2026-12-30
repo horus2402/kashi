@@ -1,4 +1,4 @@
-const V = 'kashi-v5';
+const V = 'kashi-v6';
 const SHELL = ['./', './index.html', './manifest.webmanifest', './furi-worker.js', './icon-192.png', './icon-512.png', './icon-180.png'];
 
 self.addEventListener('install', e => {
@@ -22,7 +22,8 @@ self.addEventListener('fetch', e => {
     })));
   } else if (url.origin === location.origin) {
     // la app: primero red (para recibir actualizaciones), con caché como respaldo sin conexión
-    e.respondWith(fetch(req).then(res => {
+    // 'no-cache' = preguntar al servidor si hay versión nueva (sin esto, el navegador puede reutilizar hasta 10 min la copia vieja)
+    e.respondWith(fetch(req.url, { cache: 'no-cache' }).then(res => {
       if (res.ok) { const copy = res.clone(); caches.open(V).then(c => c.put(req, copy)); }
       return res;
     }).catch(() => caches.match(req).then(hit => hit || caches.match('./index.html'))));

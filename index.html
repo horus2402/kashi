@@ -118,6 +118,8 @@ a.pill{display:inline-block;text-decoration:none;color:inherit}
 .def .k{color:var(--dim);font-size:13px}
 .def ol{margin:4px 0 0;padding-left:20px}
 .w.sel{background:var(--hotsoft);border-radius:4px;box-shadow:0 0 0 2px var(--hotsoft)}
+.tools{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:12px}
+#ver{font-size:12px;color:var(--dim);white-space:nowrap}
 </style>
 </head>
 <body>
@@ -132,7 +134,7 @@ a.pill{display:inline-block;text-decoration:none;color:inherit}
         <button type="submit">Buscar</button>
       </form>
     </header>
-    <button id="paste" class="pill" type="button" style="margin-bottom:12px">Pegar letra manualmente</button>
+    <div class="tools"><button id="paste" class="pill" type="button">Pegar letra manualmente</button><span id="ver">v1 · 30 dic 2026</span></div>
     <div id="results" class="list"><p class="msg">Escribe el nombre de una canción, en japonés o en romaji. Para resultados más precisos agrega el artista.</p></div>
   </section>
 
@@ -623,7 +625,7 @@ $('#pform').addEventListener('submit', e => {
 /* ---------- arranque ---------- */
 getWorker(); // empieza a preparar el diccionario en segundo plano
 applyPrefs();
-if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').then(r => { r.update(); }).catch(() => {});
 })();
 </script>
 </body>
