@@ -1,4 +1,4 @@
-const V = 'kashi-v3';
+const V = 'kashi-v4';
 const SHELL = ['./', './index.html', './manifest.webmanifest', './furi-worker.js', './icon-192.png', './icon-512.png', './icon-180.png'];
 
 self.addEventListener('install', e => {

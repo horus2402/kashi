@@ -62,6 +62,7 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--hot);outline-of
 #fav[aria-pressed="true"]{color:var(--hot)}
 #lyrics{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:20px 20px 45vh;font-family:var(--jp);font-size:var(--fs);line-height:2.35;font-weight:500}
 #lyrics{user-select:text;-webkit-user-select:text;-webkit-touch-callout:default}
+#fdiag{font-family:ui-monospace,Menlo,monospace;font-size:11px;line-height:1.45;white-space:pre-wrap;color:var(--dim);background:var(--surf);border:1px solid var(--line);border-radius:8px;padding:8px 10px;margin:0 0 12px;user-select:text;-webkit-user-select:text;overflow-wrap:anywhere}
 #fstat{font-family:var(--ui);font-size:13px;color:var(--dim);line-height:1.4;margin-bottom:10px}
 .ln{margin:0 0 .55em;padding:2px 10px;border-left:3px solid transparent;border-radius:4px;overflow-wrap:anywhere}
 .ln.gap{height:.9em;margin:0}
@@ -181,6 +182,15 @@ const savePrefs = () => save('kashi.prefs', prefs);
 const furiCache = new Map();
 let worker = null, jobId = 0, workerReady = false;
 const pending = new Map();
+let diag = [], diagStart = 0, diagTimer = 0;
+function updateDiag() {
+  const el = document.getElementById('fdiag');
+  if (!el) return;
+  if (workerReady) { el.hidden = true; return; }
+  const secs = Math.round((Date.now() - diagStart) / 1000);
+  el.hidden = false;
+  el.textContent = 'Diagnóstico de furigana (' + secs + ' s' + (secs >= 90 ? ', pasó de 90 s sin terminar' : '') + ')\n' + diag.slice(-14).join('\n');
+}
 function failAll() {
   pending.forEach(cb => cb(null)); pending.clear();
   if (worker) { worker.terminate(); worker = null; }
@@ -189,14 +199,20 @@ function failAll() {
 function getWorker() {
   if (worker) return worker;
   try {
+    if (diag.length) diag.push('--- reintento ---');
+    diagStart = Date.now();
+    diag.push('0.0s (pantalla) creando worker');
+    clearInterval(diagTimer);
+    diagTimer = setInterval(() => { if (workerReady) clearInterval(diagTimer); updateDiag(); }, 1000);
     worker = new Worker('furi-worker.js');
     worker.onmessage = e => {
       const m = e.data;
-      if (m.type === 'ready') workerReady = true;
+      if (m.type === 'log') { diag.push(m.m); updateDiag(); }
+      else if (m.type === 'ready') { workerReady = true; updateDiag(); }
       else if (m.type === 'done') { const cb = pending.get(m.id); pending.delete(m.id); if (cb) cb(m.out); }
-      else if (m.type === 'error') failAll();
+      else if (m.type === 'error') { diag.push('(el worker reportó un error)'); failAll(); updateDiag(); }
     };
-    worker.onerror = failAll;
+    worker.onerror = ev => { diag.push('ERROR al iniciar furi-worker.js: ' + (ev.message || 'sin detalle (¿el archivo está subido?)')); failAll(); updateDiag(); };
   } catch { worker = null; }
   return worker;
 }
@@ -304,10 +320,11 @@ function applyPrefs() {
   $('#furi').setAttribute('aria-pressed', prefs.furi);
 }
 function renderLyrics() {
-  const status = '<div id="fstat"></div>';
+  const status = '<div id="fstat"></div><pre id="fdiag" hidden></pre>';
   lyricsEl.innerHTML = status + lines.map((l, i) =>
     l.text ? `<p class="ln" data-i="${i}">${lineHtml(l.text)}</p>` : `<p class="ln gap" data-i="${i}"></p>`).join('');
   K.idx = -1;
+  updateDiag();
   if (K.on) setNow(pos());
 }
 function openSong(s) {

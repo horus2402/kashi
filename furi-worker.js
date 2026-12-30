@@ -1,6 +1,29 @@
-// Corre en segundo plano para no congelar la pantalla
+// Corre en segundo plano para no congelar la pantalla.
+// VERSIÓN DE DIAGNÓSTICO: informa cada paso para ver dónde se atora.
+const t0 = Date.now();
+const log = m => postMessage({ type: 'log', m: ((Date.now() - t0) / 1000).toFixed(1) + 's ' + m });
 let tok = null, queue = [];
 const DICT = 'https://cdn.jsdelivr.net/npm/kuromoji@0.1.2/dict/';
+
+log('worker iniciado');
+log('navegador: ' + (self.navigator && navigator.userAgent ? navigator.userAgent.slice(0, 90) : 'desconocido'));
+self.addEventListener('error', e => log('ERROR en worker: ' + (e.message || 'sin detalle')));
+self.addEventListener('unhandledrejection', e => log('ERROR promesa: ' + (e.reason && e.reason.message || e.reason)));
+
+// Registrar cada descarga que haga kuromoji
+if (self.XMLHttpRequest) {
+  const _open = XMLHttpRequest.prototype.open, _send = XMLHttpRequest.prototype.send;
+  XMLHttpRequest.prototype.open = function (method, url) { this._u = String(url); return _open.apply(this, arguments); };
+  XMLHttpRequest.prototype.send = function () {
+    const u = this._u || '?', name = u.split('/').pop();
+    log('pide ' + u);
+    this.addEventListener('load', () => log('recibido ' + name + ' estado ' + this.status + ', ' + ((this.response && this.response.byteLength) || 0) + ' bytes'));
+    this.addEventListener('error', () => log('ERROR de red en ' + name));
+    this.addEventListener('abort', () => log('cancelada ' + name));
+    return _send.apply(this, arguments);
+  };
+} else { log('este navegador no tiene XMLHttpRequest en worker'); }
+
 const kanjiRe = /[\u3400-\u4dbf\u4e00-\u9fff々〆ヶ]/;
 const esc = s => s.replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const toHira = s => s.replace(/[\u30a1-\u30f6]/g, c => String.fromCharCode(c.charCodeAt(0) - 0x60));
@@ -21,12 +44,16 @@ function run(job) {
   postMessage({ type: 'done', id: job.id, out });
 }
 try {
+  log('cargando kuromoji.js desde el CDN');
   importScripts('https://cdn.jsdelivr.net/npm/kuromoji@0.1.2/build/kuromoji.js');
+  log('kuromoji.js cargado; descargando diccionario');
   kuromoji.builder({ dicPath: DICT }).build((err, t) => {
-    if (err) { postMessage({ type: 'error' }); return; }
+    if (err) { log('ERROR al armar el diccionario: ' + (err.message || err)); postMessage({ type: 'error' }); return; }
     tok = t;
+    log('diccionario LISTO');
     postMessage({ type: 'ready' });
     queue.splice(0).forEach(run);
   });
-} catch (e) { postMessage({ type: 'error' }); }
+  log('diccionario en construcción (si no hay más mensajes, se atoró aquí)');
+} catch (e) { log('ERROR al cargar kuromoji.js: ' + (e.message || e)); postMessage({ type: 'error' }); }
 onmessage = e => { if (tok) run(e.data); else queue.push(e.data); };
