@@ -29,7 +29,7 @@
         <button type="submit" data-t="btn_search">Buscar</button>
       </form>
     </header>
-    <div class="tools"><button id="paste" class="pill" type="button" data-t="paste_manual">Pegar letra manualmente</button><span id="ver">v5 · 30 dic 2026</span></div>
+    <div class="tools"><button id="paste" class="pill" type="button" data-t="paste_manual">Pegar letra manualmente</button><span id="ver">v6 · 30 dic 2026</span></div>
     <div id="results" class="list"><p class="msg" data-t="hint_search">Escribe el nombre de una canción, en japonés o en romaji. Para resultados más precisos agrega el artista.</p></div>
   </section>
 
@@ -92,6 +92,7 @@
         <button id="early" class="pill" data-ta="earlier_a" aria-label="Resaltar más pronto" data-t="earlier">Más pronto</button>
         <span id="off">0.0 s</span>
         <button id="late" class="pill" data-ta="later_a" aria-label="Resaltar más tarde" data-t="later">Más tarde</button>
+        <span class="sp sp2"></span>
       </div>
     </div>
     <div class="row">
@@ -722,23 +723,8 @@ function relayout() {
 }
 window.addEventListener('orientationchange', () => { setTimeout(relayout, 300); setTimeout(relayout, 900); });
 
-/* ---------- SONDA TEMPORAL: muestra qué recibe cada toque (para encontrar el error tras girar) ---------- */
-const probe = document.createElement('div'); probe.id = 'probe'; document.body.appendChild(probe);
-const dsc = el => el ? el.tagName.toLowerCase() + (el.id ? '#' + el.id : '') + (typeof el.className === 'string' && el.className ? '.' + el.className.split(' ')[0] : '') : 'nada';
-let pTouch = '-', pClick = '-';
-function pShow() {
-  const vv = window.visualViewport;
-  probe.textContent = (innerWidth > innerHeight ? 'horiz ' : 'vert ') + innerWidth + 'x' + innerHeight +
-    (vv ? ' vv ' + Math.round(vv.width) + 'x' + Math.round(vv.height) + ' esc ' + vv.scale.toFixed(2) + ' off ' + Math.round(vv.offsetLeft) + ',' + Math.round(vv.offsetTop) : '') +
-    '\ntoque: ' + pTouch + '\nclic: ' + pClick;
-}
-document.addEventListener('touchstart', e => { const t0 = e.touches[0]; pTouch = Math.round(t0.clientX) + ',' + Math.round(t0.clientY) + ' → ' + dsc(document.elementFromPoint(t0.clientX, t0.clientY)); pShow(); }, { passive: true, capture: true });
-document.addEventListener('click', e => { pClick = dsc(e.target); pShow(); }, true);
-window.addEventListener('resize', pShow);
-window.addEventListener('orientationchange', () => setTimeout(pShow, 400));
-
 /* ---------- arranque ---------- */
-applyLang(); pShow();
+applyLang();
 document.addEventListener('touchstart', () => {}, { passive: true }); // permite que :active (efecto al presionar) funcione en iOS
 getWorker(); // empieza a preparar el diccionario en segundo plano
 applyPrefs();
