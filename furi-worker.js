@@ -13,11 +13,21 @@ self.addEventListener('unhandledrejection', e => log('ERROR promesa: ' + (e.reas
 // Registrar cada descarga que haga kuromoji
 if (self.XMLHttpRequest) {
   const _open = XMLHttpRequest.prototype.open, _send = XMLHttpRequest.prototype.send;
-  XMLHttpRequest.prototype.open = function (method, url) { this._u = String(url); return _open.apply(this, arguments); };
+  let fixedOnce = false;
+  XMLHttpRequest.prototype.open = function (method, url) {
+    const original = String(url);
+    // ARREGLO: kuromoji le quita una barra a "https://", dejándola como "https:/".
+    // El navegador la toma como ruta de nuestro propio sitio y da 404. Aquí se la devolvemos.
+    const fixed = original.replace(/^(https?:)\/(?!\/)/, '$1//');
+    if (fixed !== original && !fixedOnce) { fixedOnce = true; log('dirección corregida: ' + original.slice(0, 40) + ' -> ' + fixed.slice(0, 40)); }
+    this._u = fixed;
+    const args = Array.prototype.slice.call(arguments); args[1] = fixed;
+    return _open.apply(this, args);
+  };
   XMLHttpRequest.prototype.send = function () {
     const u = this._u || '?', name = u.split('/').pop();
     log('pide ' + u);
-    this.addEventListener('load', () => log('recibido ' + name + ' estado ' + this.status + ', ' + ((this.response && this.response.byteLength) || 0) + ' bytes'));
+    this.addEventListener('load', () => log('recibido ' + name + ' estado ' + this.status + ', ' + ((this.response && this.response.byteLength) || 0) + ' bytes, de ' + String(this.responseURL).slice(0, 60)));
     this.addEventListener('error', () => log('ERROR de red en ' + name));
     this.addEventListener('abort', () => log('cancelada ' + name));
     return _send.apply(this, arguments);

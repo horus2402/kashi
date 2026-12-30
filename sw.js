@@ -1,4 +1,4 @@
-const V = 'kashi-v4';
+const V = 'kashi-v5';
 const SHELL = ['./', './index.html', './manifest.webmanifest', './furi-worker.js', './icon-192.png', './icon-512.png', './icon-180.png'];
 
 self.addEventListener('install', e => {
@@ -17,15 +17,13 @@ self.addEventListener('fetch', e => {
   if (cdn) {
     // diccionario y fuentes: primero caché, se descargan solo una vez
     e.respondWith(caches.match(req).then(hit => hit || fetch(req).then(res => {
-      const copy = res.clone();
-      caches.open(V).then(c => c.put(req, copy));
+      if (res.ok) { const copy = res.clone(); caches.open(V).then(c => c.put(req, copy)); }
       return res;
     })));
   } else if (url.origin === location.origin) {
     // la app: primero red (para recibir actualizaciones), con caché como respaldo sin conexión
     e.respondWith(fetch(req).then(res => {
-      const copy = res.clone();
-      caches.open(V).then(c => c.put(req, copy));
+      if (res.ok) { const copy = res.clone(); caches.open(V).then(c => c.put(req, copy)); }
       return res;
     }).catch(() => caches.match(req).then(hit => hit || caches.match('./index.html'))));
   }
