@@ -68,6 +68,16 @@
 }
 
 
+/* Márgenes laterales seguros (muesca del iPhone en horizontal).
+   --sl = margen izquierdo, --sr = margen derecho. El lado SIN muesca no necesita margen. */
+:root{--sl:0px;--sr:0px}
+@media (orientation:landscape){
+  :root{--sl:env(safe-area-inset-left,0px);--sr:env(safe-area-inset-right,0px)}
+  :root[data-notch="left"]{--sr:0px}     /* muesca a la izquierda: la derecha se aprovecha completa */
+  :root[data-notch="right"]{--sl:0px}    /* muesca a la derecha: la izquierda se aprovecha completa */
+}
+
+
 /* ---------------------------------------------------------------------
    2. BASE
    --------------------------------------------------------------------- */
@@ -89,8 +99,8 @@ a.pill{display:inline-block;text-decoration:none;color:inherit}
 /* ---------------------------------------------------------------------
    3. BUSCAR Y FAVORITAS
    --------------------------------------------------------------------- */
-#app{position:fixed;top:0;left:0;right:0;height:100%;display:flex;flex-direction:column;padding-top:env(safe-area-inset-top,0px);padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inset-right,0px)}
-.view{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:0 16px 24px}   /* 16px = margen lateral */
+#app{position:fixed;top:0;left:0;right:0;height:100%;display:flex;flex-direction:column;padding-top:env(safe-area-inset-top,0px)}
+.view{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:0 calc(var(--sr) + 16px) 24px calc(var(--sl) + 16px)}   /* 16px = margen lateral */
 .top{position:sticky;top:0;background:var(--bg);padding:14px 0 12px;z-index:2}
 .top h1{margin:0;font-size:22px;font-weight:650}      /* título "Favoritas" */
 
@@ -124,7 +134,7 @@ a.pill{display:inline-block;text-decoration:none;color:inherit}
 /* ---------------------------------------------------------------------
    4. BARRA DE PESTAÑAS (abajo: Buscar / Favoritas)
    --------------------------------------------------------------------- */
-.tabs{display:flex;border-top:1px solid var(--line);background:var(--surf);padding-bottom:env(safe-area-inset-bottom,0px)}
+.tabs{display:flex;border-top:1px solid var(--line);background:var(--surf);padding:0 var(--sr) env(safe-area-inset-bottom,0px) var(--sl)}
 .tabs button{flex:1;padding:13px 0;display:grid;place-items:center;color:var(--dim)}   /* símbolo inactivo */
 .tabs svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;display:block}
 .tabs button[aria-current="page"]{color:var(--ink);box-shadow:inset 0 2px 0 var(--hot)}   /* símbolo activo: blanco, con línea de acento arriba */
@@ -133,10 +143,10 @@ a.pill{display:inline-block;text-decoration:none;color:inherit}
 /* ---------------------------------------------------------------------
    5. PANTALLA DE CANCIÓN
    --------------------------------------------------------------------- */
-#v-song{position:fixed;top:0;left:0;right:0;height:100%;display:flex;flex-direction:column;background:var(--bg);z-index:10;padding-top:env(safe-area-inset-top,0px);padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inset-right,0px)}
+#v-song{position:fixed;top:0;left:0;right:0;height:100%;display:flex;flex-direction:column;background:var(--bg);z-index:10;padding-top:env(safe-area-inset-top,0px)}
 
 /* Encabezado: volver, título, corazón */
-.stop{display:flex;align-items:center;gap:6px;padding:8px 8px 8px 4px;border-bottom:1px solid var(--line)}
+.stop{display:flex;align-items:center;gap:6px;padding:8px calc(var(--sr) + 8px) 8px calc(var(--sl) + 4px);border-bottom:1px solid var(--line)}
 .stop .ic{width:44px;height:44px;font-size:26px;line-height:1;border-radius:var(--r)}
 .stop .meta{flex:1;min-width:0}
 .stop .meta b{display:block;font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -144,7 +154,7 @@ a.pill{display:inline-block;text-decoration:none;color:inherit}
 #fav[aria-pressed="true"]{color:var(--hot)}     /* corazón activo */
 
 /* Letra */
-#lyrics{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:20px 20px 45vh;font-family:var(--jp);font-size:var(--fs);line-height:var(--lh);font-weight:500}
+#lyrics{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:20px calc(var(--sr) + 20px) 45vh calc(var(--sl) + 20px);font-family:var(--jp);font-size:var(--fs);line-height:var(--lh);font-weight:500}
 #fstat{font-family:var(--ui);font-size:13px;color:var(--dim);line-height:1.4;margin-bottom:10px}   /* avisos sobre la letra */
 .ln{margin:0 0 .55em;padding:2px 10px;border-left:3px solid transparent;border-radius:4px;overflow-wrap:anywhere}   /* cada línea */
 .ln.gap{height:.9em;margin:0}
@@ -160,35 +170,35 @@ ruby rt{font-size:.5em;font-weight:500;color:var(--dim);letter-spacing:.02em}   
 @media (prefers-reduced-motion:reduce){.karaoke .ln{transition:none}}
 
 /* Controles de abajo */
-.deck{border-top:1px solid var(--line);background:var(--surf);padding:10px 12px calc(10px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;gap:10px}
+.deck{border-top:1px solid var(--line);background:var(--surf);padding:10px calc(var(--sr) + 12px) calc(10px + env(safe-area-inset-bottom,0px)) calc(var(--sl) + 12px);display:flex;flex-direction:column;gap:10px}
 .row{display:flex;gap:8px;justify-content:space-between}     /* fila: ふりがな, A−, A+, Karaoke */
-#kbar{display:flex;flex-direction:column;gap:8px}              /* barra del karaoke */
-.krow{display:flex;align-items:center;gap:8px}
-.krow .sp{flex:1}
-.adj .pill{flex:1;padding:12px 8px}                            /* Más pronto / Más tarde */
-.adj #off{min-width:60px}
+
+/* Barra del karaoke.
+   VERTICAL:   ▶ reloj ·········· Reiniciar
+               [  Más pronto  ]  0.0 s  [  Más tarde  ]                                   */
+#kbar{display:grid;grid-template-columns:1fr auto;grid-template-areas:"kl kr" "kc kc";gap:8px 10px;align-items:center}
+.kl{grid-area:kl;display:flex;align-items:center;gap:10px}
+.kc{grid-area:kc;display:flex;align-items:center;gap:8px}
+.kc .pill{flex:1;padding:12px 8px}                              /* Más pronto / Más tarde */
+.kr{grid-area:kr;justify-self:end}
 #off{font-size:12px;color:var(--dim);text-align:center;min-width:44px;font-variant-numeric:tabular-nums}
 #play{width:52px;height:52px;border-radius:50%;background:var(--hot);color:var(--on-hot);display:grid;place-items:center}   /* botón ▶ / ⏸ */
 #play svg{width:22px;height:22px;display:block}
 #play:active:not(:disabled){background:var(--hot-press);transform:scale(.92)}   /* más oscuro y más pequeño al presionar */
 #clock{min-width:56px;font-variant-numeric:tabular-nums;font-size:18px;font-weight:600}
-.sp2{display:none}   /* segundo espaciador: solo se usa en horizontal */
 
-/* Teléfono en HORIZONTAL (poca altura): la barra del karaoke pasa a UNA sola fila:
-   ▶  reloj  ·····  Más pronto  0.0 s  Más tarde  ·····  Reiniciar                           */
-@media (orientation:landscape) and (max-height:500px){
-  #kbar{flex-direction:row;align-items:center;gap:12px}        /* 12px = espacio entre botones */
-  #kbar .krow{display:contents}
-  #play{order:1}
-  #clock{order:2}
-  .krow .sp{order:3;flex:1}
-  #early{order:4}
-  #off{order:5}
-  #late{order:6}
-  .sp2{display:block;order:7;flex:1}
-  #restart{order:8}
-  .adj .pill{flex:0 0 auto;padding:8px 16px}                    /* botones más pequeños */
-  .deck{gap:8px;padding-top:8px}
+/* HORIZONTAL (teléfono girado): una sola fila, con el tiempo al centro
+   ▶ reloj ····· [Más pronto]  0.0 s  [Más tarde] ····· Reiniciar
+   Los botones son más grandes y el panel usa mejor el alto disponible. */
+@media (orientation:landscape) and (max-height:720px){
+  #kbar{grid-template-columns:1fr auto 1fr;grid-template-areas:"kl kc kr";gap:0 16px}
+  .kc{display:grid;grid-template-columns:136px auto 136px;gap:14px;align-items:center}   /* botones del mismo ancho: el tiempo queda al centro */
+  .kc .pill{width:100%;padding:13px 10px}
+  #off{min-width:56px;font-size:13px}
+  html .pill{padding:12px 18px;font-size:15px}                  /* botones más grandes ('html' hace que esta regla gane sobre la de la sección 6) */
+  #play{width:56px;height:56px}
+  .deck{gap:10px;padding-top:10px;padding-bottom:calc(env(safe-area-inset-bottom,0px) * .5 + 8px)}
+  .stop{padding-left:calc(var(--sl) + 12px);padding-right:calc(var(--sr) + 12px)}   /* título y botón ‹ más cerca del borde, sin quedar pegados */
 }
 .toast{position:fixed;left:50%;bottom:calc(150px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 14px;border-radius:var(--r-sm);font-size:14px;z-index:20;max-width:88vw;text-align:center}
 
@@ -205,7 +215,7 @@ ruby rt{font-size:.5em;font-weight:500;color:var(--dim);letter-spacing:.02em}   
    7. PEGAR LETRA
    --------------------------------------------------------------------- */
 #v-paste{position:fixed;top:0;left:0;right:0;height:100%;z-index:11;background:var(--bg);display:flex;flex-direction:column;padding-top:env(safe-area-inset-top,0px)}
-#pform{flex:1;display:flex;flex-direction:column;gap:10px;padding:14px 16px calc(14px + env(safe-area-inset-bottom,0px));min-height:0}
+#pform{flex:1;display:flex;flex-direction:column;gap:10px;padding:14px calc(var(--sr) + 16px) calc(14px + env(safe-area-inset-bottom,0px)) calc(var(--sl) + 16px);min-height:0}
 #pform input,#pform textarea{font:inherit;font-size:17px;padding:12px 14px;border-radius:var(--r);border:1px solid var(--line);background:var(--surf);color:var(--ink)}
 #pform textarea{flex:1;resize:none;font-family:var(--jp)}
 #pform .go{padding:14px;border-radius:var(--r);background:var(--hot);color:var(--on-hot);font-weight:600}   /* "Abrir con furigana" */
@@ -215,7 +225,7 @@ ruby rt{font-size:.5em;font-weight:500;color:var(--dim);letter-spacing:.02em}   
 /* ---------------------------------------------------------------------
    8. MENÚ DE PALABRA (al tocar una palabra de la letra)
    --------------------------------------------------------------------- */
-#wsheet{position:fixed;left:0;right:0;bottom:0;z-index:30;background:var(--surf);border-top:1px solid var(--line);border-radius:var(--r-lg) var(--r-lg) 0 0;padding:12px 16px calc(14px + env(safe-area-inset-bottom,0px));box-shadow:0 -8px 24px rgba(0,0,0,.35);max-height:60vh;overflow-y:auto}
+#wsheet{position:fixed;left:0;right:0;bottom:0;z-index:30;background:var(--surf);border-top:1px solid var(--line);border-radius:var(--r-lg) var(--r-lg) 0 0;padding:12px calc(var(--sr) + 16px) calc(14px + env(safe-area-inset-bottom,0px)) calc(var(--sl) + 16px);box-shadow:0 -8px 24px rgba(0,0,0,.35);max-height:60vh;overflow-y:auto}
 .wh{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px}
 .wt b{font-family:var(--jp);font-size:24px;font-weight:700;margin-right:10px}    /* la palabra */
 .wt span{color:var(--dim);font-size:15px}                                        /* su lectura */
