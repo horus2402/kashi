@@ -34,7 +34,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 button:focus-visible,input:focus-visible{outline:2px solid var(--hot);outline-offset:2px}
 
 /* ---------- vistas principales ---------- */
-#app{height:100%;display:flex;flex-direction:column;padding-top:env(safe-area-inset-top,0px)}
+#app{position:fixed;top:0;left:0;right:0;height:var(--app-h,100%);display:flex;flex-direction:column;padding-top:env(safe-area-inset-top,0px)}
 .view{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:0 16px 24px}
 .top{position:sticky;top:0;background:var(--bg);padding:14px 0 12px;z-index:2}
 .top h1{margin:0;font-size:22px;font-weight:650}
@@ -57,7 +57,7 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--hot);outline-of
 .tabs button[aria-current="page"]{color:var(--ink);font-weight:650;box-shadow:inset 0 2px 0 var(--hot)}
 
 /* ---------- vista de canción ---------- */
-#v-song{position:fixed;inset:0;display:flex;flex-direction:column;background:var(--bg);z-index:10;padding-top:env(safe-area-inset-top,0px)}
+#v-song{position:fixed;top:0;left:0;right:0;height:var(--app-h,100%);display:flex;flex-direction:column;background:var(--bg);z-index:10;padding-top:env(safe-area-inset-top,0px)}
 .stop{display:flex;align-items:center;gap:6px;padding:8px 8px 8px 4px;border-bottom:1px solid var(--line)}
 .stop .ic{width:44px;height:44px;font-size:26px;line-height:1;border-radius:12px}
 .stop .meta{flex:1;min-width:0}
@@ -91,7 +91,7 @@ ruby rt{font-size:.5em;font-weight:500;color:var(--dim);letter-spacing:.02em}
 #off{font-size:12px;color:var(--dim);text-align:center;min-width:44px;font-variant-numeric:tabular-nums}
 .toast{position:fixed;left:50%;bottom:calc(150px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 14px;border-radius:10px;font-size:14px;z-index:20;max-width:88vw;text-align:center}
 @media (prefers-reduced-motion:reduce){.karaoke .ln{transition:none}}
-#v-paste{position:fixed;inset:0;z-index:11;background:var(--bg);display:flex;flex-direction:column;padding-top:env(safe-area-inset-top,0px)}
+#v-paste{position:fixed;top:0;left:0;right:0;height:var(--app-h,100%);z-index:11;background:var(--bg);display:flex;flex-direction:column;padding-top:env(safe-area-inset-top,0px)}
 #pform{flex:1;display:flex;flex-direction:column;gap:10px;padding:14px 16px calc(14px + env(safe-area-inset-bottom,0px));min-height:0}
 #pform input,#pform textarea{font:inherit;font-size:17px;padding:12px 14px;border-radius:12px;border:1px solid var(--line);background:var(--surf);color:var(--ink)}
 #pform textarea{flex:1;resize:none;font-family:var(--jp)}
@@ -487,11 +487,31 @@ $('#pform').addEventListener('submit', e => {
   openSong(s);
 });
 
+/* ---------- ajuste de altura en iPhone (app instalada) ---------- */
+// iOS a veces da a la app una ventana más corta que la pantalla (justo el alto de la barra de estado).
+// Si la diferencia es de esa magnitud, se estiran las capas hasta el borde inferior.
+function fitHeight() {
+  const standalone = navigator.standalone === true || matchMedia('(display-mode: standalone)').matches;
+  const portrait = innerHeight > innerWidth;
+  const full = Math.max(screen.width, screen.height);
+  const gap = full - innerHeight;
+  if (standalone && portrait && gap > 0 && gap <= 100) document.documentElement.style.setProperty('--app-h', full + 'px');
+  else document.documentElement.style.removeProperty('--app-h');
+}
+fitHeight();
+window.addEventListener('resize', () => setTimeout(fitHeight, 100));
+window.addEventListener('orientationchange', () => setTimeout(fitHeight, 300));
+window.addEventListener('pageshow', fitHeight);
+
 /* ---------- medidas de pantalla (TEMPORAL, para diagnosticar el espacio inferior) ---------- */
 function measure() {
-  const mk = css => { const d = document.createElement('div'); d.style.cssText = css; document.body.appendChild(d); return d; };
+  const tmp = [];
+  const mk = css => { const d = document.createElement('div'); d.style.cssText = css; document.body.appendChild(d); tmp.push(d); return d; };
   const probe = mk('position:fixed;left:0;top:0;width:1px;height:1px;visibility:hidden;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inset-right,0px)');
   const fix = mk('position:fixed;inset:0;visibility:hidden');
+  const vh = mk('position:fixed;top:0;width:1px;height:100vh;visibility:hidden').getBoundingClientRect();
+  const dvh = mk('position:fixed;top:0;width:1px;height:100dvh;visibility:hidden').getBoundingClientRect();
+  const lvh = mk('position:fixed;top:0;width:1px;height:100lvh;visibility:hidden').getBoundingClientRect();
   const cs = getComputedStyle(probe), fr = fix.getBoundingClientRect();
   const app = $('#app').getBoundingClientRect(), tb = document.querySelector('.tabs').getBoundingClientRect();
   const vv = window.visualViewport, r = n => Math.round(n * 10) / 10;
@@ -505,10 +525,12 @@ function measure() {
     '#app: alto ' + r(app.height) + ', fondo en ' + r(app.bottom),
     'barra pestañas: alto ' + r(tb.height) + ', fondo en ' + r(tb.bottom),
     'márgenes seguros: arriba ' + cs.paddingTop + ', abajo ' + cs.paddingBottom + ', izq ' + cs.paddingLeft + ', der ' + cs.paddingRight,
+    'ajuste de altura: ' + (getComputedStyle(document.documentElement).getPropertyValue('--app-h').trim() || 'no aplicado'),
+    '100vh: ' + r(vh.height) + ', 100dvh: ' + r(dvh.height) + ', 100lvh: ' + r(lvh.height),
     'instalada como app: ' + (navigator.standalone === true || matchMedia('(display-mode: standalone)').matches ? 'sí' : 'no'),
     'orientación: ' + (innerWidth > innerHeight ? 'horizontal' : 'vertical')
   ];
-  probe.remove(); fix.remove();
+  tmp.forEach(e => e.remove());
   $('#vpinfo').textContent = out.join('\n');
 }
 window.addEventListener('load', () => setTimeout(measure, 400));
