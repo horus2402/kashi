@@ -176,7 +176,7 @@ ruby rt{font-size:.5em;font-weight:500;color:var(--dim);letter-spacing:.02em}   
    VERTICAL:   ▶ reloj
                [  Más pronto  ]  0.0 s  [  Más tarde  ]                                   */
 #kbar{display:flex;flex-direction:column;gap:8px}
-.kl{display:flex;align-items:center;gap:10px}                  /* ▶ y reloj */
+.kl{display:flex;align-items:center;justify-content:center;gap:10px}   /* ▶ y reloj, centrados */
 .kc{display:flex;align-items:center;gap:8px}
 .kc .pill{flex:1;padding:12px 8px}                              /* Más pronto / Más tarde */
 #off{font-size:12px;color:var(--dim);text-align:center;min-width:44px;font-variant-numeric:tabular-nums}
@@ -187,7 +187,8 @@ ruby rt{font-size:.5em;font-weight:500;color:var(--dim);letter-spacing:.02em}   
 
 /* HORIZONTAL (teléfono girado): todos los botones en UNA fila abajo, y ▶ con el tiempo FLOTANDO sobre la letra
    Fila de abajo:  ふりがな  A−  [Más pronto]  0.0 s  [Más tarde]  A+  Karaoke
-   Flotando:       ▶ 0:42   (con fondo difuminado solo alrededor del botón y el tiempo)             */
+   Flotando:       ▶ y el tiempo debajo, en el lado izquierdo, a media altura (fondo difuminado solo alrededor)
+   La letra se centra.                                                                       */
 @media (orientation:landscape) and (max-height:720px){
   .deck{position:relative;flex-direction:row;align-items:center;justify-content:space-between;gap:12px;padding-top:10px;padding-bottom:calc(env(safe-area-inset-bottom,0px) * .5 + 10px)}
   #kbar,.kc,.row{display:contents}                              /* los botones pasan a ser de la misma fila */
@@ -196,11 +197,15 @@ ruby rt{font-size:.5em;font-weight:500;color:var(--dim);letter-spacing:.02em}   
   #off{min-width:56px;font-size:13px}
   html .pill{padding:12px 18px;font-size:15px}                  /* botones más grandes ('html' hace que esta regla gane sobre la de la sección 6) */
   #play{width:56px;height:56px}
-  .kl{position:absolute;left:calc(var(--sl) + 14px);bottom:calc(100% + 12px);gap:12px;padding:6px 22px 6px 6px;border-radius:999px;
+  .kl{position:fixed;left:calc(var(--sl) + 14px);top:50%;transform:translateY(-50%);     /* lado izquierdo, a media altura */
+      flex-direction:column;gap:6px;padding:6px 6px 10px;border-radius:40px;
       border:1px solid rgba(255,255,255,.14);
       background:rgba(0,0,0,.30);                                              /* respaldo si el iPhone no soporta color-mix */
       background:color-mix(in srgb,var(--bg) 35%,transparent);               /* fondo translúcido del color del tema */
       -webkit-backdrop-filter:blur(14px) saturate(1.2);backdrop-filter:blur(14px) saturate(1.2)}   /* difuminado de lo que hay detrás */
+  #clock{min-width:0;text-align:center;font-size:16px}
+  #lyrics{text-align:center}                                                  /* letra centrada */
+  #lyrics.karaoke{padding-left:calc(var(--sl) + 96px);padding-right:calc(var(--sr) + 96px)}   /* deja libre el lado izquierdo para ▶ y mantiene la letra centrada */
 }
 .toast{position:fixed;left:50%;bottom:calc(150px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 14px;border-radius:var(--r-sm);font-size:14px;z-index:20;max-width:88vw;text-align:center}
 
