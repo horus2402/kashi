@@ -7,7 +7,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Kashi">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" href="icon-192.png">
@@ -486,22 +486,6 @@ $('#pform').addEventListener('submit', e => {
   $('#pt').value = $('#pa').value = $('#px').value = '';
   openSong(s);
 });
-
-/* ---------- ajuste de altura en iPhone (app instalada) ---------- */
-// iOS a veces da a la app una ventana más corta que la pantalla (justo el alto de la barra de estado).
-// Si la diferencia es de esa magnitud, se estiran las capas hasta el borde inferior.
-function fitHeight() {
-  const standalone = navigator.standalone === true || matchMedia('(display-mode: standalone)').matches;
-  const portrait = innerHeight > innerWidth;
-  const full = Math.max(screen.width, screen.height);
-  const gap = full - innerHeight;
-  if (standalone && portrait && gap > 0 && gap <= 100) document.documentElement.style.setProperty('--app-h', full + 'px');
-  else document.documentElement.style.removeProperty('--app-h');
-}
-fitHeight();
-window.addEventListener('resize', () => setTimeout(fitHeight, 100));
-window.addEventListener('orientationchange', () => setTimeout(fitHeight, 300));
-window.addEventListener('pageshow', fitHeight);
 
 /* ---------- medidas de pantalla (TEMPORAL, para diagnosticar el espacio inferior) ---------- */
 function measure() {
