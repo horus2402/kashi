@@ -30,6 +30,10 @@
   --hot:#e4465b;              /* color de acento: botón Buscar, play, línea activa */
   --hotsoft:rgba(228,70,91,.15);  /* acento suave: línea activa del karaoke, toques */
   --on-hot:#ffffff;           /* texto sobre el color de acento */
+  --hot-press:#b63849;        /* el acento más oscuro, mientras se presiona el botón play */
+
+  /* Efecto al presionar */
+  --press:.94;                /* los botones se encogen a este tamaño mientras los presionas (1 = sin cambio) */
 
   /* Redondeo de las esquinas */
   --r:12px;                   /* campos, tarjetas, botón Buscar */
@@ -52,7 +56,7 @@
 @media (prefers-color-scheme:light){
   :root{
     --bg:#f5f3fa; --surf:#ffffff; --line:#dcd8ec; --ink:#1a1d3a; --dim:#666b95;
-    --hot:#c9304a; --hotsoft:rgba(201,48,74,.10); --on-hot:#ffffff;
+    --hot:#c9304a; --hotsoft:rgba(201,48,74,.10); --on-hot:#ffffff; --hot-press:#a1263b;
     color-scheme:light;
   }
 }
@@ -65,6 +69,11 @@
 [hidden]{display:none!important}
 html,body{height:100%;margin:0;background:var(--bg);color:var(--ink);font-family:var(--ui);overscroll-behavior:none}
 button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+button{transition:transform .12s ease,background-color .12s ease}
+/* Al presionar: el botón se encoge un poco. Se puede ajustar con --press. */
+button:active:not(:disabled){transform:scale(var(--press))}
+.card,.tabs button{--press:.98}                        /* botones grandes: se encogen menos */
+#furi:active,#kmode:active{transform:none}             /* ふりがな y Karaoke: sin efecto */
 button:focus-visible,input:focus-visible{outline:2px solid var(--hot);outline-offset:2px}
 a.pill{display:inline-block;text-decoration:none;color:inherit}
 
@@ -82,8 +91,11 @@ a.pill{display:inline-block;text-decoration:none;color:inherit}
 .sbox{position:relative;flex:1;min-width:0}
 #q::-webkit-search-cancel-button{-webkit-appearance:none;appearance:none}
 #q{width:100%;padding:12px 46px 12px 14px;font:inherit;font-size:17px;border-radius:var(--r);border:1px solid var(--line);background:var(--surf);color:var(--ink)}
-#qclear{position:absolute;right:6px;top:50%;transform:translateY(-50%);width:36px;height:36px;border-radius:50%;font-size:16px;color:var(--dim)}
-#qclear:active{background:var(--hotsoft)}
+#qclear{position:absolute;right:8px;top:50%;transform:translateY(-50%);width:36px;height:36px;display:grid;place-items:center;border-radius:50%;color:var(--dim)}   /* 36px = zona que se puede tocar */
+#qclear::before{content:"";position:absolute;left:50%;top:50%;width:26px;height:26px;transform:translate(-50%,-50%);border-radius:50%;background:transparent;transition:background-color .12s}   /* círculo que aparece al presionar (26px) */
+#qclear:active::before{background:var(--hotsoft)}
+#qclear:active{transform:translateY(-50%) scale(var(--press))}
+#qclear svg{position:relative;display:block}
 #sf button{padding:0 16px;border-radius:var(--r);background:var(--hot);color:var(--on-hot);font-weight:600}   /* botón Buscar */
 
 /* Fila con "Pegar letra" y el número de versión */
@@ -148,7 +160,9 @@ ruby rt{font-size:.5em;font-weight:500;color:var(--dim);letter-spacing:.02em}   
 .adj .pill{flex:1;padding:12px 8px}                            /* Más pronto / Más tarde */
 .adj #off{min-width:60px}
 #off{font-size:12px;color:var(--dim);text-align:center;min-width:44px;font-variant-numeric:tabular-nums}
-#play{width:52px;height:52px;border-radius:50%;background:var(--hot);color:var(--on-hot);font-size:20px}   /* botón ▶ */
+#play{width:52px;height:52px;border-radius:50%;background:var(--hot);color:var(--on-hot);display:grid;place-items:center}   /* botón ▶ / ⏸ */
+#play svg{width:22px;height:22px;display:block}
+#play:active:not(:disabled){background:var(--hot-press);transform:scale(.92)}   /* más oscuro y más pequeño al presionar */
 #clock{min-width:56px;font-variant-numeric:tabular-nums;font-size:18px;font-weight:600}
 .toast{position:fixed;left:50%;bottom:calc(150px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 14px;border-radius:var(--r-sm);font-size:14px;z-index:20;max-width:88vw;text-align:center}
 
