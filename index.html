@@ -99,6 +99,25 @@ ruby rt{font-size:.5em;font-weight:500;color:var(--dim);letter-spacing:.02em}
 a.pill{display:inline-block;text-decoration:none;color:inherit}
 .links{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 12px}
 #pmsg{font-size:13px;color:var(--dim);line-height:1.4}
+#wsheet{position:fixed;left:0;right:0;bottom:0;z-index:30;background:var(--surf);border-top:1px solid var(--line);border-radius:16px 16px 0 0;padding:12px 16px calc(14px + env(safe-area-inset-bottom,0px));box-shadow:0 -8px 24px rgba(0,0,0,.35);max-height:60vh;overflow-y:auto}
+.wh{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px}
+.wt b{font-family:var(--jp);font-size:24px;font-weight:700;margin-right:10px}
+.wt span{color:var(--dim);font-size:15px}
+.ic2{width:40px;height:40px;border-radius:10px;font-size:18px;color:var(--dim)}
+.wbtns{display:flex;gap:8px}
+.wbtns .pill{flex:1;padding:12px 8px}
+#wbody{margin-top:12px;font-size:15px;line-height:1.5}
+#wbody p{margin:0 0 10px}
+#wbody input{width:100%;font:inherit;font-size:18px;padding:12px 14px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);margin-bottom:8px}
+#wbody .row2{display:flex;gap:8px;margin-bottom:8px}
+#wbody .row2 .pill{flex:1;padding:12px 8px}
+#wbody .go{background:var(--hot);color:#fff;border-color:var(--hot)}
+#wbody .hint{color:var(--dim);font-size:13px}
+.def{margin:0 0 12px}
+.def b{font-family:var(--jp);font-size:17px}
+.def .k{color:var(--dim);font-size:13px}
+.def ol{margin:4px 0 0;padding-left:20px}
+.w.sel{background:var(--hotsoft);border-radius:4px;box-shadow:0 0 0 2px var(--hotsoft)}
 </style>
 </head>
 <body>
@@ -178,6 +197,18 @@ a.pill{display:inline-block;text-decoration:none;color:inherit}
   </footer>
 </section>
 
+<div id="wsheet" hidden>
+  <div class="wh">
+    <div class="wt"><b id="wword"></b><span id="wread"></span></div>
+    <button id="wclose" class="ic2" aria-label="Cerrar">✕</button>
+  </div>
+  <div class="wbtns">
+    <button id="wedit" class="pill">Cambiar furigana</button>
+    <button id="wmean" class="pill">Significado</button>
+  </div>
+  <div id="wbody"></div>
+</div>
+
 <script>
 (() => {
 'use strict';
@@ -193,7 +224,7 @@ const prefs = Object.assign({ furi: true, fs: 22 }, load('kashi.prefs', {}));
 const savePrefs = () => save('kashi.prefs', prefs);
 
 /* ---------- furigana (en un Web Worker) ---------- */
-const furiCache = new Map();
+const tokCache = new Map();
 let worker = null, jobId = 0, workerReady = false;
 const pending = new Map();
 let diag = [], diagStart = 0, diagTimer = 0;
@@ -238,8 +269,30 @@ function computeFuri(texts) {
     w.postMessage({ id, lines: texts });
   });
 }
-const lineHtml = text => furiCache.get(text) || esc(text);
-const furiMap = () => { const o = {}; for (const l of lines) if (l.text && furiCache.has(l.text)) o[l.text] = furiCache.get(l.text); return o; };
+const kanjiRe = /[\u3400-\u4dbf\u4e00-\u9fff々〆ヶ]/;
+const jpRe = /[\u3040-\u30ff\u3400-\u4dbf\u4e00-\u9fff々〆ヶ]/;
+const toHira = t => t.replace(/[\u30a1-\u30f6]/g, c => String.fromCharCode(c.charCodeAt(0) - 0x60));
+// pone la lectura solo sobre los kanji, dejando fuera la parte en kana (okurigana)
+function rubyToken(surface, reading) {
+  const a = [...surface], b = [...toHira(reading)];
+  let pre = '', suf = '';
+  while (a.length > 1 && b.length > 1 && !kanjiRe.test(a[0]) && toHira(a[0]) === b[0]) { pre += a.shift(); b.shift(); }
+  while (a.length > 1 && b.length > 1 && !kanjiRe.test(a[a.length - 1]) && toHira(a[a.length - 1]) === b[b.length - 1]) { suf = a.pop() + suf; b.pop(); }
+  return esc(pre) + '<ruby>' + esc(a.join('')) + '<rt>' + esc(b.join('')) + '</rt></ruby>' + esc(suf);
+}
+function lineHtml(text) {
+  const toks = tokCache.get(text);
+  if (!Array.isArray(toks)) return esc(text);
+  const fx = (song && song.fixes) || {};
+  return toks.map(([s, r, b]) => {
+    const rd = (Object.prototype.hasOwnProperty.call(fx, s) && fx[s]) || r;
+    const inner = rd ? rubyToken(s, rd) : esc(s);
+    return jpRe.test(s) ? '<span class="w" data-s="' + esc(s) + '" data-b="' + esc(b) + '" data-r="' + esc(rd) + '">' + inner + '</span>' : inner;
+  }).join('');
+}
+const tokMap = () => { const o = {}; for (const l of lines) if (l.text && tokCache.has(l.text)) o[l.text] = tokCache.get(l.text); return o; };
+let statusText = '';
+const setStatus = t => { statusText = t.trim(); const el = $('#fstat'); if (el) el.textContent = statusText; };
 
 /* ---------- LRCLIB ---------- */
 async function searchSongs(q) {
@@ -321,7 +374,7 @@ function paintFav() {
 }
 $('#fav').addEventListener('click', () => {
   if (isFav(song)) favs = favs.filter(f => f.id !== song.id);
-  else { song.furi = furiMap(); favs.unshift(song); }
+  else { song.tok = tokMap(); delete song.furi; favs.unshift(song); }
   save('kashi.favs', favs); paintFav();
 });
 
@@ -338,11 +391,14 @@ function renderLyrics() {
   lyricsEl.innerHTML = status + lines.map((l, i) =>
     l.text ? `<p class="ln" data-i="${i}">${lineHtml(l.text)}</p>` : `<p class="ln gap" data-i="${i}"></p>`).join('');
   K.idx = -1;
+  setStatus(statusText);
   updateDiag();
   if (K.on) setNow(pos());
 }
 function openSong(s) {
   song = s;
+  statusText = '';
+  closeWord();
   synced = !!s.synced;
   lines = synced ? parseLrc(s.synced) : s.plain.split(/\r?\n/).map(t => ({ t: null, text: t.trim() }));
   $('#st').textContent = s.title;
@@ -357,25 +413,24 @@ function openSong(s) {
   applyPrefs(); paintFav(); renderLyrics();
   lyricsEl.scrollTop = 0;
   const note = synced ? '' : 'Esta letra no trae tiempos, así que no hay modo karaoke.';
-  const setStatus = t => { const el = $('#fstat'); if (el) el.textContent = t.trim(); };
-  if (s.furi) for (const k in s.furi) furiCache.set(k, s.furi[k]);
-  const missing = [...new Set(lines.map(l => l.text).filter(t => t && !furiCache.has(t)))];
+  if (s.tok) for (const k in s.tok) if (Array.isArray(s.tok[k])) tokCache.set(k, s.tok[k]);
+  const missing = [...new Set(lines.map(l => l.text).filter(t => t && !tokCache.has(t)))];
   renderLyrics();
   if (!missing.length) { setStatus(note); return; }
   setStatus('Preparando furigana en segundo plano. Ya puedes leer la letra. ' + note);
   computeFuri(missing).then(out => {
     if (song !== s) return;
     if (!out) { setStatus('No se pudo cargar el diccionario de furigana. Revisa tu conexión. ' + note); return; }
-    for (const k in out) furiCache.set(k, out[k]);
+    for (const k in out) if (Array.isArray(out[k])) tokCache.set(k, out[k]);
     const f = favs.find(x => x.id === s.id);
-    if (f) { f.furi = furiMap(); save('kashi.favs', favs); }
+    if (f) { f.tok = tokMap(); delete f.furi; save('kashi.favs', favs); }
     const keep = lyricsEl.scrollTop;
     renderLyrics(); lyricsEl.scrollTop = keep;
     setStatus(note);
   });
 }
 function closeSong() {
-  kPause(); K.on = false; $('#v-song').hidden = true; song = null;
+  kPause(); K.on = false; closeWord(); $('#v-song').hidden = true; song = null;
 }
 $('#back').addEventListener('click', () => history.back());
 window.addEventListener('popstate', () => { if (!$('#v-song').hidden) closeSong(); });
@@ -425,6 +480,7 @@ function setOff(v) { K.off = Math.round(v * 10) / 10; $('#off').textContent = (K
 $('#kmode').addEventListener('click', () => {
   if (!synced) return;
   K.on = !K.on;
+  closeWord();
   $('#kmode').setAttribute('aria-pressed', K.on);
   $('#kbar').hidden = !K.on;
   lyricsEl.classList.toggle('karaoke', K.on);
@@ -435,12 +491,91 @@ $('#restart').addEventListener('click', kReset);
 $('#early').addEventListener('click', () => setOff(K.off + 0.5));
 $('#late').addEventListener('click', () => setOff(K.off - 0.5));
 lyricsEl.addEventListener('click', e => {
-  if (!K.on) return;
   if (String(window.getSelection && window.getSelection()).length) return;
+  if (!K.on) {
+    const w = e.target.closest('.w');
+    if (w) { if (w === wsel) closeWord(); else openWord(w); } else closeWord();
+    return;
+  }
   const el = e.target.closest('.ln'); if (!el) return;
   const l = lines[+el.dataset.i]; if (!l) return;
   K.done = false; K.p0 = l.t - K.off; K.t0 = performance.now(); K.idx = -1;
   if (!K.run) tick(); else setNow(pos());
+});
+
+/* ---------- menú de palabra: cambiar furigana y significado ---------- */
+const wsheet = $('#wsheet');
+let wsel = null;
+function placeSheet() {
+  const vv = window.visualViewport;
+  wsheet.style.bottom = vv ? Math.max(0, innerHeight - vv.height - vv.offsetTop) + 'px' : '0px';
+}
+if (window.visualViewport) { visualViewport.addEventListener('resize', placeSheet); visualViewport.addEventListener('scroll', placeSheet); }
+function openWord(el) {
+  closeWord();
+  wsel = el; el.classList.add('sel');
+  $('#wword').textContent = el.dataset.s;
+  $('#wread').textContent = el.dataset.r;
+  $('#wedit').hidden = !kanjiRe.test(el.dataset.s);
+  $('#wbody').innerHTML = '';
+  wsheet.hidden = false; placeSheet();
+  const lr = lyricsEl.getBoundingClientRect(), er = el.getBoundingClientRect();
+  lyricsEl.scrollBy({ top: er.top - lr.top - 80, behavior: 'smooth' });
+}
+function closeWord() {
+  if (wsel) { wsel.classList.remove('sel'); wsel = null; }
+  wsheet.hidden = true; $('#wbody').innerHTML = '';
+}
+function persistFixes() {
+  const f = favs.find(x => x.id === song.id);
+  if (f) { if (song.fixes) f.fixes = song.fixes; else delete f.fixes; save('kashi.favs', favs); }
+}
+function rerender() { const keep = lyricsEl.scrollTop; closeWord(); renderLyrics(); lyricsEl.scrollTop = keep; }
+$('#wclose').addEventListener('click', closeWord);
+$('#wedit').addEventListener('click', () => {
+  const surf = wsel.dataset.s, cur = wsel.dataset.r;
+  $('#wbody').innerHTML = '<input id="winput" autocomplete="off" autocapitalize="off" spellcheck="false" lang="ja" placeholder="Lectura en hiragana">' +
+    '<div class="row2"><button id="wsave" class="pill go" type="button">Guardar</button><button id="wauto" class="pill" type="button">Volver a automático</button></div>' +
+    '<p id="wmsg" class="hint">Escribe la lectura completa de la palabra, incluyendo la parte en kana (por ejemplo: たべ). Se aplica a todas las veces que aparece en esta canción.</p>';
+  $('#winput').value = cur; $('#winput').focus();
+  $('#wsave').addEventListener('click', () => {
+    const v = toHira($('#winput').value.trim().replace(/\s+/g, ''));
+    if (!/^[\u3040-\u309f\u30fc]+$/.test(v)) { $('#wmsg').textContent = 'Usa solo hiragana o katakana.'; return; }
+    song.fixes = song.fixes || {}; song.fixes[surf] = v;
+    persistFixes(); rerender();
+  });
+  $('#wauto').addEventListener('click', () => {
+    if (song.fixes) { delete song.fixes[surf]; if (!Object.keys(song.fixes).length) delete song.fixes; }
+    persistFixes(); rerender();
+  });
+});
+$('#wmean').addEventListener('click', async () => {
+  const mine = wsel, base = mine.dataset.b;
+  const link = '<a class="pill" style="display:inline-block;margin-top:4px" target="_blank" rel="noopener" href="https://jisho.org/search/' + encodeURIComponent(base) + '">Abrir en Jisho</a>';
+  $('#wbody').innerHTML = '<p>Buscando «' + esc(base) + '»…</p>';
+  const gl = g => typeof g === 'string' ? g : ((g && (g.gloss || g.text)) || '');
+  try {
+    const ac = new AbortController(), timer = setTimeout(() => ac.abort(), 8000);
+    const r = await fetch('https://jotoba.de/api/search/words', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' }, signal: ac.signal,
+      body: JSON.stringify({ query: base, query_str: base, language: 'English', no_english: false })
+    });
+    clearTimeout(timer);
+    if (!r.ok) throw new Error('HTTP ' + r.status);
+    const data = await r.json();
+    if (wsel !== mine) return;
+    const html = (data.words || []).slice(0, 3).map(w => {
+      const rd = w.reading || {};
+      const head = rd.kanji || rd.kana || base, kana = rd.kanji && rd.kana ? rd.kana : '';
+      const senses = (w.senses || []).slice(0, 4).map(se => (se.glosses || []).slice(0, 4).map(gl).filter(Boolean).join('; ')).filter(Boolean);
+      if (!senses.length) return '';
+      return '<div class="def"><b>' + esc(head) + '</b> <span class="k">' + esc(kana) + '</span><ol>' + senses.map(x => '<li>' + esc(x) + '</li>').join('') + '</ol></div>';
+    }).join('');
+    $('#wbody').innerHTML = (html || '<p>No encontré esa palabra en el diccionario.</p>') + link;
+  } catch (err) {
+    if (wsel !== mine) return;
+    $('#wbody').innerHTML = '<p>No se pudo consultar el diccionario.</p>' + link;
+  }
 });
 
 /* ---------- botón X del buscador ---------- */

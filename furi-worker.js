@@ -48,8 +48,15 @@ function rubyToken(surface, reading) {
 function run(job) {
   const out = {};
   for (const t of job.lines) {
-    try { out[t] = tok.tokenize(t).map(x => rubyToken(x.surface_form, x.reading)).join(''); }
-    catch (e) { out[t] = esc(t); }
+    try {
+      // cada palabra: [texto, lectura en hiragana (solo si tiene kanji), forma de diccionario]
+      out[t] = tok.tokenize(t).map(x => {
+        const s = x.surface_form;
+        const r = kanjiRe.test(s) && x.reading && x.reading !== '*' ? toHira(x.reading) : '';
+        const b = x.basic_form && x.basic_form !== '*' ? x.basic_form : s;
+        return [s, r, b];
+      });
+    } catch (e) { out[t] = [[t, '', t]]; }
   }
   postMessage({ type: 'done', id: job.id, out });
 }
