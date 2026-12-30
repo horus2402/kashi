@@ -1,4 +1,4 @@
-const V = 'kashi-v7';
+const V = 'kashi-v8';
 const SHELL = ['./', './index.html', './manifest.webmanifest', './furi-worker.js', './style.css', './icon-192.png', './icon-512.png', './icon-180.png'];
 
 self.addEventListener('install', e => {
@@ -17,7 +17,7 @@ self.addEventListener('fetch', e => {
   if (cdn) {
     // diccionario y fuentes: primero caché, se descargan solo una vez
     e.respondWith(caches.match(req).then(hit => hit || fetch(req).then(res => {
-      if (res.ok) { const copy = res.clone(); caches.open(V).then(c => c.put(req, copy)); }
+      if (res.ok || res.type === 'opaque') { const copy = res.clone(); caches.open(V).then(c => c.put(req, copy)); }
       return res;
     })));
   } else if (url.origin === location.origin) {

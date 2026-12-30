@@ -23,50 +23,59 @@
     <header class="top">
       <form id="sf" role="search">
         <div class="sbox">
-          <input id="q" type="search" placeholder="Canción o artista" enterkeyhint="search" autocomplete="off" autocapitalize="off" spellcheck="false">
-          <button type="button" id="qclear" aria-label="Borrar búsqueda" hidden><svg viewBox="0 0 12 12" width="12" height="12" aria-hidden="true"><path d="M1.5 1.5l9 9M10.5 1.5l-9 9" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" fill="none"/></svg></button>
+          <input id="q" type="search" data-tph="ph_search" placeholder="Canción o artista" enterkeyhint="search" autocomplete="off" autocapitalize="off" spellcheck="false">
+          <button type="button" id="qclear" data-ta="clear_search" aria-label="Borrar búsqueda" hidden><svg viewBox="0 0 12 12" width="12" height="12" aria-hidden="true"><path d="M1.5 1.5l9 9M10.5 1.5l-9 9" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" fill="none"/></svg></button>
         </div>
-        <button type="submit">Buscar</button>
+        <button type="submit" data-t="btn_search">Buscar</button>
       </form>
     </header>
-    <div class="tools"><button id="paste" class="pill" type="button">Pegar letra manualmente</button><span id="ver">v4 · 30 dic 2026</span></div>
-    <div id="results" class="list"><p class="msg">Escribe el nombre de una canción, en japonés o en romaji. Para resultados más precisos agrega el artista.</p></div>
+    <div class="tools"><button id="paste" class="pill" type="button" data-t="paste_manual">Pegar letra manualmente</button><span id="ver">v5 · 30 dic 2026</span></div>
+    <div id="results" class="list"><p class="msg" data-t="hint_search">Escribe el nombre de una canción, en japonés o en romaji. Para resultados más precisos agrega el artista.</p></div>
   </section>
 
   <section id="v-favs" class="view" hidden>
-    <header class="top"><h1>Favoritas</h1></header>
+    <header class="top"><h1 data-t="fav_title">Favoritas</h1></header>
     <div id="favlist" class="list"></div>
   </section>
 
+  <section id="v-settings" class="view" hidden>
+    <header class="top setbar">
+      <button id="setback" class="bk" data-ta="back" aria-label="Volver" hidden>‹</button>
+      <h1 id="settitle"></h1>
+    </header>
+    <div id="setbody"></div>
+  </section>
+
   <nav class="tabs">
-    <button data-tab="search" aria-current="page">Buscar</button>
-    <button data-tab="favs">Favoritas</button>
+    <button data-tab="search" data-ta="tab_search" aria-label="Buscar" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.4 15.4L21 21"/></svg></button>
+    <button data-tab="favs" data-ta="tab_favs" aria-label="Favoritas"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg></button>
+    <button data-tab="settings" data-ta="tab_settings" aria-label="Ajustes"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10.03 4.66 L10.40 1.93 L13.60 1.93 L13.97 4.66 L15.80 5.42 L18.00 3.75 L20.25 6.00 L18.58 8.20 L19.34 10.03 L22.07 10.40 L22.07 13.60 L19.34 13.97 L18.58 15.80 L20.25 18.00 L18.00 20.25 L15.80 18.58 L13.97 19.34 L13.60 22.07 L10.40 22.07 L10.03 19.34 L8.20 18.58 L6.00 20.25 L3.75 18.00 L5.42 15.80 L4.66 13.97 L1.93 13.60 L1.93 10.40 L4.66 10.03 L5.42 8.20 L3.75 6.00 L6.00 3.75 L8.20 5.42Z"/><circle cx="12" cy="12" r="3"/></svg></button>
   </nav>
 </main>
 
 <section id="v-paste" hidden>
   <header class="stop">
-    <button id="pcancel" class="ic" aria-label="Cancelar">‹</button>
-    <div class="meta"><b>Pegar letra</b><span>Cópiala de donde quieras</span></div>
+    <button id="pcancel" class="ic" data-ta="cancel" aria-label="Cancelar">‹</button>
+    <div class="meta"><b data-t="paste_title">Pegar letra</b><span data-t="paste_sub">Cópiala de donde quieras</span></div>
   </header>
   <form id="pform">
-    <input id="pt" placeholder="Título" autocomplete="off">
-    <input id="pa" placeholder="Artista (opcional)" autocomplete="off">
+    <input id="pt" data-tph="ph_title" placeholder="Título" autocomplete="off">
+    <input id="pa" data-tph="ph_artist" placeholder="Artista (opcional)" autocomplete="off">
  <div class="links">
-      <a id="lk1" class="pill" target="_blank" rel="noopener">Buscar en Uta-Net</a>
-      <a id="lk2" class="pill" target="_blank" rel="noopener">Buscar en J-Lyric</a>
-      <a id="lk3" class="pill" target="_blank" rel="noopener">Buscar en Google</a>
+      <a id="lk1" class="pill" target="_blank" rel="noopener" data-t="lk_uta">Buscar en Uta-Net</a>
+      <a id="lk2" class="pill" target="_blank" rel="noopener" data-t="lk_jl">Buscar en J-Lyric</a>
+      <a id="lk3" class="pill" target="_blank" rel="noopener" data-t="lk_google">Buscar en Google</a>
     </div>
-    <button type="button" id="clip" class="pill">Pegar del portapapeles</button>
+    <button type="button" id="clip" class="pill" data-t="clip">Pegar del portapapeles</button>
     <div id="pmsg" hidden></div>
-    <textarea id="px" placeholder="Pega aquí la letra en japonés" lang="ja" required></textarea>
-    <button type="submit" class="go">Abrir con furigana</button>
+    <textarea id="px" data-tph="ph_lyrics" placeholder="Pega aquí la letra en japonés" lang="ja" required></textarea>
+    <button type="submit" class="go" data-t="open_furi">Abrir con furigana</button>
   </form>
 </section>
 
 <section id="v-song" hidden>
   <header class="stop">
-    <button id="back" class="ic" aria-label="Volver">‹</button>
+    <button id="back" class="ic" data-ta="back" aria-label="Volver">‹</button>
     <div class="meta"><b id="st"></b><span id="sa"></span></div>
     <button id="fav" class="ic" aria-label="Guardar en favoritas" aria-pressed="false">♡</button>
   </header>
@@ -77,18 +86,18 @@
         <button id="play" aria-label="Iniciar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 4.5v15L19.5 12z" fill="currentColor" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></button>
         <div id="clock">0:00</div>
         <span class="sp"></span>
-        <button id="restart" class="pill">Reiniciar</button>
+        <button id="restart" class="pill" data-t="restart">Reiniciar</button>
       </div>
       <div class="krow adj">
-        <button id="early" class="pill" aria-label="Resaltar más pronto">Más pronto</button>
+        <button id="early" class="pill" data-ta="earlier_a" aria-label="Resaltar más pronto" data-t="earlier">Más pronto</button>
         <span id="off">0.0 s</span>
-        <button id="late" class="pill" aria-label="Resaltar más tarde">Más tarde</button>
+        <button id="late" class="pill" data-ta="later_a" aria-label="Resaltar más tarde" data-t="later">Más tarde</button>
       </div>
     </div>
     <div class="row">
       <button id="furi" class="pill" aria-pressed="true">ふりがな</button>
-      <button id="smaller" class="pill" aria-label="Letra más pequeña">A−</button>
-      <button id="bigger" class="pill" aria-label="Letra más grande">A+</button>
+      <button id="smaller" class="pill" data-ta="smaller" aria-label="Letra más pequeña">A−</button>
+      <button id="bigger" class="pill" data-ta="bigger" aria-label="Letra más grande">A+</button>
       <button id="kmode" class="pill" aria-pressed="false">Karaoke</button>
     </div>
   </footer>
@@ -97,11 +106,11 @@
 <div id="wsheet" hidden>
   <div class="wh">
     <div class="wt"><b id="wword"></b><span id="wread"></span></div>
-    <button id="wclose" class="ic2" aria-label="Cerrar">✕</button>
+    <button id="wclose" class="ic2" data-ta="close" aria-label="Cerrar">✕</button>
   </div>
   <div class="wbtns">
-    <button id="wedit" class="pill">Cambiar furigana</button>
-    <button id="wmean" class="pill">Significado</button>
+    <button id="wedit" class="pill" data-t="w_edit">Cambiar furigana</button>
+    <button id="wmean" class="pill" data-t="w_mean">Significado</button>
   </div>
   <div id="wbody"></div>
 </div>
@@ -117,8 +126,137 @@ const DICT = 'https://cdn.jsdelivr.net/npm/kuromoji@0.1.2/dict/';
 const load = (k, d) => { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch { return d; } };
 const save = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} };
 let favs = load('kashi.favs', []);
-const prefs = Object.assign({ furi: true, fs: 22 }, load('kashi.prefs', {}));
+const prefs = Object.assign({ furi: true, fs: 22, lh: 2.35, font: 'Shippori Mincho B1', theme: 'auto', lang: 'es', colors: { dark: {}, light: {} } }, load('kashi.prefs', {}));
+prefs.colors = prefs.colors || {}; prefs.colors.dark = prefs.colors.dark || {}; prefs.colors.light = prefs.colors.light || {};
 const savePrefs = () => save('kashi.prefs', prefs);
+let song = null;   // canción abierta (se usa también en los ajustes e idioma)
+
+/* ---------- idioma ---------- */
+const I18N = {
+  es: {
+    ph_search:'Canción o artista', clear_search:'Borrar búsqueda', btn_search:'Buscar', paste_manual:'Pegar letra manualmente',
+    hint_search:'Escribe el nombre de una canción, en japonés o en romaji. Para resultados más precisos agrega el artista.',
+    fav_title:'Favoritas', tab_search:'Buscar', tab_favs:'Favoritas', tab_settings:'Ajustes',
+    paste_title:'Pegar letra', paste_sub:'Cópiala de donde quieras', ph_title:'Título', ph_artist:'Artista (opcional)',
+    lk_uta:'Buscar en Uta-Net', lk_jl:'Buscar en J-Lyric', lk_google:'Buscar en Google', clip:'Pegar del portapapeles',
+    ph_lyrics:'Pega aquí la letra en japonés', open_furi:'Abrir con furigana', cancel:'Cancelar', back:'Volver',
+    fav_add:'Guardar en favoritas', fav_remove:'Quitar de favoritas', play:'Iniciar', pause:'Pausar', restart:'Reiniciar',
+    earlier:'Más pronto', later:'Más tarde', earlier_a:'Resaltar más pronto', later_a:'Resaltar más tarde',
+    smaller:'Letra más pequeña', bigger:'Letra más grande', close:'Cerrar',
+    w_edit:'Cambiar furigana', w_mean:'Significado', ph_reading:'Lectura en hiragana', save:'Guardar', auto:'Volver a automático',
+    w_hint:'Escribe la lectura completa de la palabra, incluyendo la parte en kana (por ejemplo: たべ). Se aplica a todas las veces que aparece en esta canción.',
+    w_kana_only:'Usa solo hiragana o katakana.', searching_word:'Buscando «{w}»…', not_found_word:'No encontré esa palabra en el diccionario.',
+    dict_fail:'No se pudo consultar el diccionario.', open_jisho:'Abrir en Jisho',
+    searching:'Buscando…',
+    no_results:'No encontré letras para esa búsqueda. Prueba con el título en japonés, o con romaji más el artista. También puedes buscarla en otro sitio, copiar la letra y pegarla aquí.',
+    net_fail:'No se pudo conectar con el servicio de letras. Revisa tu conexión e inténtalo de nuevo.',
+    no_favs:'Aún no tienes favoritas. Abre una canción y toca el corazón para guardarla; se queda disponible sin conexión.',
+    no_sync_note:'Esta letra no trae tiempos, así que no hay modo karaoke.',
+    prep_furi:'Preparando furigana en segundo plano. Ya puedes leer la letra.',
+    furi_fail:'No se pudo cargar el diccionario de furigana. Revisa tu conexión.',
+    clip_empty:'El portapapeles está vacío. Copia primero la letra.',
+    clip_fail:'No se pudo leer el portapapeles. Mantén presionado el cuadro de abajo y elige Pegar.',
+    no_title:'Sin título', pasted_artist:'Letra pegada',
+    settings:'Ajustes', language:'Idioma', appearance:'Apariencia', theme:'Tema', theme_auto:'Automático', theme_dark:'Oscuro', theme_light:'Claro',
+    colors:'Colores', lyrics_style:'Letra', c_bg:'Fondo', c_surf:'Barras y tarjetas', c_line:'Líneas', c_ink:'Texto', c_dim:'Texto secundario', c_hot:'Acento',
+    colors_for:'Editando los colores del tema {t}.', reset_colors:'Restaurar colores', size:'Tamaño', spacing:'Espacio entre líneas', font:'Fuente'
+  },
+  en: {
+    ph_search:'Song or artist', clear_search:'Clear search', btn_search:'Search', paste_manual:'Paste lyrics manually',
+    hint_search:'Type a song name, in Japanese or romaji. Add the artist for more precise results.',
+    fav_title:'Favorites', tab_search:'Search', tab_favs:'Favorites', tab_settings:'Settings',
+    paste_title:'Paste lyrics', paste_sub:'Copy them from anywhere', ph_title:'Title', ph_artist:'Artist (optional)',
+    lk_uta:'Search on Uta-Net', lk_jl:'Search on J-Lyric', lk_google:'Search on Google', clip:'Paste from clipboard',
+    ph_lyrics:'Paste the Japanese lyrics here', open_furi:'Open with furigana', cancel:'Cancel', back:'Back',
+    fav_add:'Save to favorites', fav_remove:'Remove from favorites', play:'Start', pause:'Pause', restart:'Restart',
+    earlier:'Earlier', later:'Later', earlier_a:'Highlight earlier', later_a:'Highlight later',
+    smaller:'Smaller lyrics', bigger:'Larger lyrics', close:'Close',
+    w_edit:'Edit furigana', w_mean:'Meaning', ph_reading:'Reading in hiragana', save:'Save', auto:'Back to automatic',
+    w_hint:'Type the full reading of the word, including the kana part (for example: たべ). It applies to every time the word appears in this song.',
+    w_kana_only:'Use hiragana or katakana only.', searching_word:'Looking up “{w}”…', not_found_word:'I could not find that word in the dictionary.',
+    dict_fail:'The dictionary could not be reached.', open_jisho:'Open in Jisho',
+    searching:'Searching…',
+    no_results:'No lyrics found for that search. Try the title in Japanese, or romaji plus the artist. You can also look for it on another site, copy the lyrics and paste them here.',
+    net_fail:'Could not reach the lyrics service. Check your connection and try again.',
+    no_favs:'You have no favorites yet. Open a song and tap the heart to save it; it stays available offline.',
+    no_sync_note:'These lyrics have no timing, so there is no karaoke mode.',
+    prep_furi:'Preparing furigana in the background. You can already read the lyrics.',
+    furi_fail:'Could not load the furigana dictionary. Check your connection.',
+    clip_empty:'The clipboard is empty. Copy the lyrics first.',
+    clip_fail:'Could not read the clipboard. Press and hold the box below and choose Paste.',
+    no_title:'Untitled', pasted_artist:'Pasted lyrics',
+    settings:'Settings', language:'Language', appearance:'Appearance', theme:'Theme', theme_auto:'Automatic', theme_dark:'Dark', theme_light:'Light',
+    colors:'Colors', lyrics_style:'Lyrics', c_bg:'Background', c_surf:'Bars and cards', c_line:'Lines', c_ink:'Text', c_dim:'Secondary text', c_hot:'Accent',
+    colors_for:'Editing the colors of the {t} theme.', reset_colors:'Reset colors', size:'Size', spacing:'Line spacing', font:'Font'
+  }
+};
+const tr = (k, v) => {
+  let str = (I18N[prefs.lang] && I18N[prefs.lang][k]) || I18N.es[k] || k;
+  if (v) for (const x in v) str = str.replace('{' + x + '}', v[x]);
+  return str;
+};
+function applyLang() {
+  document.documentElement.lang = prefs.lang;
+  document.querySelectorAll('[data-t]').forEach(el => { el.textContent = tr(el.dataset.t); });
+  document.querySelectorAll('[data-tph]').forEach(el => { el.placeholder = tr(el.dataset.tph); });
+  document.querySelectorAll('[data-ta]').forEach(el => { el.setAttribute('aria-label', tr(el.dataset.ta)); });
+  if (song) paintFav();
+  if (!$('#v-favs').hidden) renderFavs();
+  if (!$('#v-settings').hidden) renderSettings();
+}
+
+/* ---------- tema, colores y fuente ---------- */
+const COLOR_KEYS = ['bg', 'surf', 'line', 'ink', 'dim', 'hot'];
+const COLOR_DEFAULTS = {
+  dark:  { bg: '#14172b', surf: '#1d2140', line: '#2d3260', ink: '#ece9f7', dim: '#9296bd', hot: '#e4465b' },
+  light: { bg: '#f5f3fa', surf: '#ffffff', line: '#dcd8ec', ink: '#1a1d3a', dim: '#666b95', hot: '#c9304a' }
+};
+// fuentes: las de "sistema" ya vienen en el iPhone; las demás se descargan de Google Fonts al elegirlas
+const FONTS = [
+  { id: 'Shippori Mincho B1', label: 'Shippori Mincho · serif', k: 'serif', g: 'Shippori+Mincho+B1:wght@500;700' },
+  { id: 'Noto Serif JP', label: 'Noto Serif JP · serif', k: 'serif', g: 'Noto+Serif+JP:wght@500;700' },
+  { id: 'Zen Old Mincho', label: 'Zen Old Mincho · serif', k: 'serif', g: 'Zen+Old+Mincho:wght@500;700' },
+  { id: 'Yuji Syuku', label: 'Yuji Syuku · pincel / brush', k: 'serif', g: 'Yuji+Syuku' },
+  { id: 'Noto Sans JP', label: 'Noto Sans JP · sans', k: 'sans', g: 'Noto+Sans+JP:wght@500;700' },
+  { id: 'Zen Kaku Gothic New', label: 'Zen Kaku Gothic New · sans', k: 'sans', g: 'Zen+Kaku+Gothic+New:wght@500;700' },
+  { id: 'Zen Maru Gothic', label: 'Zen Maru Gothic · redonda / rounded', k: 'sans', g: 'Zen+Maru+Gothic:wght@500;700' },
+  { id: 'M PLUS Rounded 1c', label: 'M PLUS Rounded 1c · redonda / rounded', k: 'sans', g: 'M+PLUS+Rounded+1c:wght@500;700' },
+  { id: 'Kiwi Maru', label: 'Kiwi Maru · redonda / rounded', k: 'serif', g: 'Kiwi+Maru:wght@400;500' },
+  { id: 'Klee One', label: 'Klee One · escritura / handwriting', k: 'serif', g: 'Klee+One:wght@400;600' },
+  { id: 'Hiragino Mincho ProN', label: 'Hiragino Mincho · sistema / system', k: 'serif', g: null },
+  { id: 'Hiragino Sans', label: 'Hiragino Sans · sistema / system', k: 'sans', g: null },
+  { id: 'Hiragino Maru Gothic ProN', label: 'Hiragino Maru Gothic · sistema / system', k: 'sans', g: null }
+];
+const hex2rgb = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
+const rgb2hex = a => '#' + a.map(v => Math.max(0, Math.min(255, Math.round(v))).toString(16).padStart(2, '0')).join('');
+const resolvedTheme = () => prefs.theme === 'auto' ? (matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark') : prefs.theme;
+function applyTheme() {
+  const root = document.documentElement;
+  if (prefs.theme === 'auto') root.removeAttribute('data-theme'); else root.setAttribute('data-theme', prefs.theme);
+  const custom = prefs.colors[resolvedTheme()] || {};
+  for (const k of COLOR_KEYS) { if (custom[k]) root.style.setProperty('--' + k, custom[k]); else root.style.removeProperty('--' + k); }
+  if (custom.hot) {   // el acento define también sus tonos derivados
+    const rgb = hex2rgb(custom.hot);
+    root.style.setProperty('--hotsoft', 'rgba(' + rgb.join(',') + ',.15)');
+    root.style.setProperty('--hot-press', rgb2hex(rgb.map(v => v * 0.8)));
+    root.style.setProperty('--on-hot', (0.299 * rgb[0] + 0.587 * rgb[1] + 0.114 * rgb[2]) / 255 > 0.62 ? '#111111' : '#ffffff');
+  } else { for (const v of ['--hotsoft', '--hot-press', '--on-hot']) root.style.removeProperty(v); }
+  const m = document.querySelector('meta[name="theme-color"]');
+  if (m) m.content = getComputedStyle(root).getPropertyValue('--bg').trim() || '#14172b';
+}
+function applyLyricFont() {
+  const f = FONTS.find(x => x.id === prefs.font) || FONTS[0];
+  if (f.g && f.id !== 'Shippori Mincho B1' && !document.querySelector('link[data-gf="' + f.g + '"]')) {
+    const l = document.createElement('link');
+    l.rel = 'stylesheet'; l.dataset.gf = f.g; l.href = 'https://fonts.googleapis.com/css2?family=' + f.g + '&display=swap';
+    document.head.appendChild(l);
+  }
+  const fb = f.k === 'serif' ? '"Hiragino Mincho ProN","Yu Mincho","Noto Serif JP",serif' : '"Hiragino Sans","Noto Sans JP",sans-serif';
+  document.documentElement.style.setProperty('--jp', '"' + f.id + '",' + fb);
+}
+applyTheme(); applyLyricFont();
+matchMedia('(prefers-color-scheme: light)').addEventListener('change', () => { if (prefs.theme === 'auto') applyTheme(); });
+
 
 /* ---------- furigana (en un Web Worker) ---------- */
 const tokCache = new Map();
@@ -216,11 +354,12 @@ function parseLrc(s) {
 }
 
 /* ---------- navegación ---------- */
-const tabs = { search: $('#v-search'), favs: $('#v-favs') };
+const tabs = { search: $('#v-search'), favs: $('#v-favs'), settings: $('#v-settings') };
 function showTab(name) {
   for (const [k, el] of Object.entries(tabs)) el.hidden = k !== name;
   document.querySelectorAll('.tabs button').forEach(b => { if (b.dataset.tab === name) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); });
   if (name === 'favs') renderFavs();
+  if (name === 'settings') { setPage = 'root'; renderSettings(); }
 }
 document.querySelectorAll('.tabs button').forEach(b => b.addEventListener('click', () => showTab(b.dataset.tab)));
 
@@ -228,9 +367,9 @@ document.querySelectorAll('.tabs button').forEach(b => b.addEventListener('click
 let found = [], lastQuery = '';
 const gq = (q, extra) => 'https://www.google.com/search?q=' + encodeURIComponent((q + ' ' + extra).trim());
 const linksHtml = q => '<div class="links">' +
-  '<a class="pill" target="_blank" rel="noopener" href="' + gq(q, 'site:uta-net.com') + '">Buscar en Uta-Net</a>' +
-  '<a class="pill" target="_blank" rel="noopener" href="' + gq(q, 'site:j-lyric.net') + '">Buscar en J-Lyric</a>' +
-  '<a class="pill" target="_blank" rel="noopener" href="' + gq(q, '歌詞') + '">Buscar en Google</a></div>';
+  '<a class="pill" target="_blank" rel="noopener" href="' + gq(q, 'site:uta-net.com') + '">' + tr('lk_uta') + '</a>' +
+  '<a class="pill" target="_blank" rel="noopener" href="' + gq(q, 'site:j-lyric.net') + '">' + tr('lk_jl') + '</a>' +
+  '<a class="pill" target="_blank" rel="noopener" href="' + gq(q, '歌詞') + '">' + tr('lk_google') + '</a></div>';
 const cardHtml = (s, i, attr) => `<button class="card" ${attr}="${i}"><b>${esc(s.title)}${s.synced ? '<i>karaoke</i>' : ''}</b><span>${esc(s.artist)}${s.album ? ' · ' + esc(s.album) : ''}</span></button>`;
 $('#sf').addEventListener('submit', async e => {
   e.preventDefault();
@@ -239,14 +378,14 @@ $('#sf').addEventListener('submit', async e => {
   lastQuery = q;
   $('#q').blur();
   const box = $('#results');
-  box.innerHTML = '<p class="msg">Buscando…</p>';
+  box.innerHTML = '<p class="msg">' + tr('searching') + '</p>';
   try {
     found = await searchSongs(q);
     box.innerHTML = found.length
       ? found.map((s, i) => cardHtml(s, i, 'data-i')).join('')
-      : '<p class="msg">No encontré letras para esa búsqueda. Prueba con el título en japonés, o con romaji más el artista. También puedes buscarla en otro sitio, copiar la letra y pegarla aquí.</p>' + linksHtml(q) + '<button class="pill" type="button" data-act="paste">Pegar letra manualmente</button>';
+      : '<p class="msg">' + tr('no_results') + '</p>' + linksHtml(q) + '<button class="pill" type="button" data-act="paste">' + tr('paste_manual') + '</button>';
   } catch (err) {
-    box.innerHTML = '<p class="msg">No se pudo conectar con el servicio de letras. Revisa tu conexión e inténtalo de nuevo.</p>';
+    box.innerHTML = '<p class="msg">' + tr('net_fail') + '</p>';
   }
 });
 $('#results').addEventListener('click', e => {
@@ -259,7 +398,7 @@ function renderFavs() {
   const box = $('#favlist');
   box.innerHTML = favs.length
     ? favs.map((s, i) => cardHtml(s, i, 'data-f')).join('')
-    : '<p class="msg">Aún no tienes favoritas. Abre una canción y toca el corazón para guardarla; se queda disponible sin conexión.</p>';
+    : '<p class="msg">' + tr('no_favs') + '</p>';
 }
 $('#favlist').addEventListener('click', e => { const b = e.target.closest('[data-f]'); if (b) openSong(favs[+b.dataset.f]); });
 const isFav = s => favs.some(f => f.id === s.id);
@@ -267,7 +406,7 @@ function paintFav() {
   const on = isFav(song);
   $('#fav').textContent = on ? '♥' : '♡';
   $('#fav').setAttribute('aria-pressed', on);
-  $('#fav').setAttribute('aria-label', on ? 'Quitar de favoritas' : 'Guardar en favoritas');
+  $('#fav').setAttribute('aria-label', on ? tr('fav_remove') : tr('fav_add'));
 }
 $('#fav').addEventListener('click', () => {
   if (isFav(song)) favs = favs.filter(f => f.id !== song.id);
@@ -276,10 +415,11 @@ $('#fav').addEventListener('click', () => {
 });
 
 /* ---------- vista de canción ---------- */
-let song = null, lines = [], synced = false;
+let lines = [], synced = false;
 const lyricsEl = $('#lyrics');
 function applyPrefs() {
   document.documentElement.style.setProperty('--fs', prefs.fs + 'px');
+  document.documentElement.style.setProperty('--lh', prefs.lh);
   lyricsEl.classList.toggle('nofuri', !prefs.furi);
   $('#furi').setAttribute('aria-pressed', prefs.furi);
 }
@@ -309,15 +449,15 @@ function openSong(s) {
   lyricsEl.classList.remove('karaoke');
   applyPrefs(); paintFav(); renderLyrics();
   lyricsEl.scrollTop = 0;
-  const note = synced ? '' : 'Esta letra no trae tiempos, así que no hay modo karaoke.';
+  const note = synced ? '' : tr('no_sync_note');
   if (s.tok) for (const k in s.tok) if (Array.isArray(s.tok[k])) tokCache.set(k, s.tok[k]);
   const missing = [...new Set(lines.map(l => l.text).filter(t => t && !tokCache.has(t)))];
   renderLyrics();
   if (!missing.length) { setStatus(note); return; }
-  setStatus('Preparando furigana en segundo plano. Ya puedes leer la letra. ' + note);
+  setStatus(tr('prep_furi') + ' ' + note);
   computeFuri(missing).then(out => {
     if (song !== s) return;
-    if (!out) { setStatus('No se pudo cargar el diccionario de furigana. Revisa tu conexión. ' + note); return; }
+    if (!out) { setStatus(tr('furi_fail') + ' ' + note); return; }
     for (const k in out) if (Array.isArray(out[k])) tokCache.set(k, out[k]);
     const f = favs.find(x => x.id === s.id);
     if (f) { f.tok = tokMap(); delete f.furi; save('kashi.favs', favs); }
@@ -367,11 +507,11 @@ let wl = null;
 async function lock() { try { wl = await navigator.wakeLock.request('screen'); } catch {} }
 function unlock() { try { wl && wl.release(); } catch {} wl = null; }
 document.addEventListener('visibilitychange', () => { if (K.run && document.visibilityState === 'visible') lock(); });
-function kPlay() { if (K.done) kReset(); K.t0 = performance.now(); K.run = true; $('#play').innerHTML = ICON_PAUSE; $('#play').setAttribute('aria-label', 'Pausar'); lock(); tick(); }
+function kPlay() { if (K.done) kReset(); K.t0 = performance.now(); K.run = true; $('#play').innerHTML = ICON_PAUSE; $('#play').setAttribute('aria-label', tr('pause')); lock(); tick(); }
 function kPause() {
   if (K.run) { K.p0 = K.p0 + (performance.now() - K.t0) / 1000; K.run = false; }
   cancelAnimationFrame(K.raf); unlock();
-  $('#play').innerHTML = ICON_PLAY; $('#play').setAttribute('aria-label', 'Iniciar');
+  $('#play').innerHTML = ICON_PLAY; $('#play').setAttribute('aria-label', tr('play'));
 }
 function kReset() { kPause(); K.done = false; K.p0 = -3.5; K.idx = -1; setClock(-3.5); const o = lyricsEl.querySelector('.ln.now'); if (o) o.classList.remove('now'); lyricsEl.scrollTop = 0; }
 function setOff(v) { K.off = Math.round(v * 10) / 10; $('#off').textContent = (K.off > 0 ? '+' : '') + K.off.toFixed(1) + ' s'; if (K.on) tick(); }
@@ -433,13 +573,13 @@ function rerender() { const keep = lyricsEl.scrollTop; closeWord(); renderLyrics
 $('#wclose').addEventListener('click', closeWord);
 $('#wedit').addEventListener('click', () => {
   const surf = wsel.dataset.s, cur = wsel.dataset.r;
-  $('#wbody').innerHTML = '<input id="winput" autocomplete="off" autocapitalize="off" spellcheck="false" lang="ja" placeholder="Lectura en hiragana">' +
-    '<div class="row2"><button id="wsave" class="pill go" type="button">Guardar</button><button id="wauto" class="pill" type="button">Volver a automático</button></div>' +
-    '<p id="wmsg" class="hint">Escribe la lectura completa de la palabra, incluyendo la parte en kana (por ejemplo: たべ). Se aplica a todas las veces que aparece en esta canción.</p>';
+  $('#wbody').innerHTML = '<input id="winput" autocomplete="off" autocapitalize="off" spellcheck="false" lang="ja" placeholder="' + tr('ph_reading') + '">' +
+    '<div class="row2"><button id="wsave" class="pill go" type="button">' + tr('save') + '</button><button id="wauto" class="pill" type="button">' + tr('auto') + '</button></div>' +
+    '<p id="wmsg" class="hint">' + tr('w_hint') + '</p>';
   $('#winput').value = cur; $('#winput').focus();
   $('#wsave').addEventListener('click', () => {
     const v = toHira($('#winput').value.trim().replace(/\s+/g, ''));
-    if (!/^[\u3040-\u309f\u30fc]+$/.test(v)) { $('#wmsg').textContent = 'Usa solo hiragana o katakana.'; return; }
+    if (!/^[\u3040-\u309f\u30fc]+$/.test(v)) { $('#wmsg').textContent = tr('w_kana_only'); return; }
     song.fixes = song.fixes || {}; song.fixes[surf] = v;
     persistFixes(); rerender();
   });
@@ -450,8 +590,8 @@ $('#wedit').addEventListener('click', () => {
 });
 $('#wmean').addEventListener('click', async () => {
   const mine = wsel, base = mine.dataset.b;
-  const link = '<a class="pill" style="display:inline-block;margin-top:4px" target="_blank" rel="noopener" href="https://jisho.org/search/' + encodeURIComponent(base) + '">Abrir en Jisho</a>';
-  $('#wbody').innerHTML = '<p>Buscando «' + esc(base) + '»…</p>';
+  const link = '<a class="pill" style="display:inline-block;margin-top:4px" target="_blank" rel="noopener" href="https://jisho.org/search/' + encodeURIComponent(base) + '">' + tr('open_jisho') + '</a>';
+  $('#wbody').innerHTML = '<p>' + esc(tr('searching_word', { w: base })) + '</p>';
   const gl = g => typeof g === 'string' ? g : ((g && (g.gloss || g.text)) || '');
   try {
     const ac = new AbortController(), timer = setTimeout(() => ac.abort(), 8000);
@@ -470,12 +610,67 @@ $('#wmean').addEventListener('click', async () => {
       if (!senses.length) return '';
       return '<div class="def"><b>' + esc(head) + '</b> <span class="k">' + esc(kana) + '</span><ol>' + senses.map(x => '<li>' + esc(x) + '</li>').join('') + '</ol></div>';
     }).join('');
-    $('#wbody').innerHTML = (html || '<p>No encontré esa palabra en el diccionario.</p>') + link;
+    $('#wbody').innerHTML = (html || '<p>' + tr('not_found_word') + '</p>') + link;
   } catch (err) {
     if (wsel !== mine) return;
-    $('#wbody').innerHTML = '<p>No se pudo consultar el diccionario.</p>' + link;
+    $('#wbody').innerHTML = '<p>' + tr('dict_fail') + '</p>' + link;
   }
 });
+
+/* ---------- ajustes ---------- */
+let setPage = 'root';
+const seg = (key, opts, cur) => '<div class="seg" data-seg="' + key + '">' +
+  opts.map(([v, l]) => '<button type="button" data-v="' + v + '" aria-pressed="' + (v === cur) + '">' + esc(l) + '</button>').join('') + '</div>';
+function renderSettings() {
+  $('#setback').hidden = setPage === 'root';
+  $('#settitle').textContent = setPage === 'colors' ? tr('colors') : setPage === 'lyrics' ? tr('lyrics_style') : tr('settings');
+  let h = '';
+  if (setPage === 'root') {
+    h = '<div class="sgroup"><h2>' + tr('language') + '</h2><div class="srow">' + seg('lang', [['es', 'Español'], ['en', 'English']], prefs.lang) + '</div></div>' +
+      '<div class="sgroup"><h2>' + tr('appearance') + '</h2>' +
+      '<div class="srow col"><span>' + tr('theme') + '</span>' + seg('theme', [['auto', tr('theme_auto')], ['dark', tr('theme_dark')], ['light', tr('theme_light')]], prefs.theme) + '</div>' +
+      '<button type="button" class="srow navrow" data-go="colors"><span>' + tr('colors') + '</span><span class="chev">›</span></button>' +
+      '<button type="button" class="srow navrow" data-go="lyrics"><span>' + tr('lyrics_style') + '</span><span class="chev">›</span></button></div>';
+  } else if (setPage === 'colors') {
+    const th = resolvedTheme(), cu = prefs.colors[th] || {};
+    h = '<p class="shint">' + esc(tr('colors_for', { t: tr(th === 'dark' ? 'theme_dark' : 'theme_light').toLowerCase() })) + '</p><div class="sgroup">' +
+      COLOR_KEYS.map(k => '<label class="srow"><span>' + tr('c_' + k) + '</span><input type="color" data-ck="' + k + '" value="' + (cu[k] || COLOR_DEFAULTS[th][k]) + '"></label>').join('') +
+      '</div><button type="button" class="pill wide" id="creset">' + tr('reset_colors') + '</button>';
+  } else {
+    h = '<div class="sample"><ruby>花<rt>はな</rt></ruby>は<ruby>咲<rt>さ</rt></ruby>く　<ruby>春<rt>はる</rt></ruby>の<ruby>風<rt>かぜ</rt></ruby></div><div class="sgroup">' +
+      '<div class="srow col"><div class="rowline"><span>' + tr('size') + '</span><b id="fsval">' + prefs.fs + ' px</b></div><input type="range" data-rk="fs" min="14" max="40" step="1" value="' + prefs.fs + '"></div>' +
+      '<div class="srow col"><div class="rowline"><span>' + tr('spacing') + '</span><b id="lhval">' + Number(prefs.lh).toFixed(2) + '</b></div><input type="range" data-rk="lh" min="1.6" max="3.2" step="0.05" value="' + prefs.lh + '"></div>' +
+      '<div class="srow col"><span>' + tr('font') + '</span><select data-sel="font">' +
+      FONTS.map(f => '<option value="' + esc(f.id) + '"' + (f.id === prefs.font ? ' selected' : '') + '>' + esc(f.label) + '</option>').join('') + '</select></div></div>';
+  }
+  $('#setbody').innerHTML = h;
+}
+$('#setbody').addEventListener('click', e => {
+  const go = e.target.closest('[data-go]');
+  if (go) { setPage = go.dataset.go; renderSettings(); $('#v-settings').scrollTop = 0; return; }
+  const sb = e.target.closest('.seg button');
+  if (sb) {
+    const key = sb.parentNode.dataset.seg, v = sb.dataset.v;
+    if (key === 'lang') { prefs.lang = v; savePrefs(); applyLang(); }
+    else if (key === 'theme') { prefs.theme = v; savePrefs(); applyTheme(); renderSettings(); }
+    return;
+  }
+  if (e.target.closest('#creset')) { prefs.colors[resolvedTheme()] = {}; savePrefs(); applyTheme(); renderSettings(); }
+});
+$('#setbody').addEventListener('input', e => {
+  const c = e.target.closest('[data-ck]');
+  if (c) { const th = resolvedTheme(); prefs.colors[th] = prefs.colors[th] || {}; prefs.colors[th][c.dataset.ck] = c.value; applyTheme(); savePrefs(); return; }
+  const r = e.target.closest('[data-rk]');
+  if (r) {
+    prefs[r.dataset.rk] = parseFloat(r.value); applyPrefs(); savePrefs();
+    $('#fsval').textContent = prefs.fs + ' px'; $('#lhval').textContent = Number(prefs.lh).toFixed(2);
+  }
+});
+$('#setbody').addEventListener('change', e => {
+  const f = e.target.closest('[data-sel="font"]');
+  if (f) { prefs.font = f.value; applyLyricFont(); savePrefs(); }
+});
+$('#setback').addEventListener('click', () => { setPage = 'root'; renderSettings(); });
 
 /* ---------- botón X del buscador ---------- */
 const syncClear = () => { $('#qclear').hidden = !$('#q').value; };
@@ -502,10 +697,10 @@ $('#clip').addEventListener('click', async () => {
   const msg = $('#pmsg');
   try {
     const t = await navigator.clipboard.readText();
-    if (!t.trim()) { msg.textContent = 'El portapapeles está vacío. Copia primero la letra.'; msg.hidden = false; return; }
+    if (!t.trim()) { msg.textContent = tr('clip_empty'); msg.hidden = false; return; }
     $('#px').value = t; msg.hidden = true;
   } catch {
-    msg.textContent = 'No se pudo leer el portapapeles. Mantén presionado el cuadro de abajo y elige Pegar.'; msg.hidden = false;
+    msg.textContent = tr('clip_fail'); msg.hidden = false;
   }
 });
 $('#pcancel').addEventListener('click', () => { $('#v-paste').hidden = true; });
@@ -513,13 +708,37 @@ $('#pform').addEventListener('submit', e => {
   e.preventDefault();
   const text = $('#px').value.replace(/\r/g, '').trim();
   if (!text) return;
-  const s = { id: 'm' + Date.now(), title: $('#pt').value.trim() || 'Sin título', artist: $('#pa').value.trim() || 'Letra pegada', album: '', plain: text, synced: '' };
+  const s = { id: 'm' + Date.now(), title: $('#pt').value.trim() || tr('no_title'), artist: $('#pa').value.trim() || tr('pasted_artist'), album: '', plain: text, synced: '' };
   $('#v-paste').hidden = true;
   $('#pt').value = $('#pa').value = $('#px').value = '';
   openSong(s);
 });
 
+/* ---------- recálculo al girar el teléfono (iOS) ---------- */
+function relayout() {
+  const m = document.querySelector('meta[name="viewport"]');
+  if (m) { const c = m.content; m.content = c + ', maximum-scale=1'; setTimeout(() => { m.content = c; }, 150); }
+  window.scrollTo(0, 0); void document.body.offsetHeight;
+}
+window.addEventListener('orientationchange', () => { setTimeout(relayout, 300); setTimeout(relayout, 900); });
+
+/* ---------- SONDA TEMPORAL: muestra qué recibe cada toque (para encontrar el error tras girar) ---------- */
+const probe = document.createElement('div'); probe.id = 'probe'; document.body.appendChild(probe);
+const dsc = el => el ? el.tagName.toLowerCase() + (el.id ? '#' + el.id : '') + (typeof el.className === 'string' && el.className ? '.' + el.className.split(' ')[0] : '') : 'nada';
+let pTouch = '-', pClick = '-';
+function pShow() {
+  const vv = window.visualViewport;
+  probe.textContent = (innerWidth > innerHeight ? 'horiz ' : 'vert ') + innerWidth + 'x' + innerHeight +
+    (vv ? ' vv ' + Math.round(vv.width) + 'x' + Math.round(vv.height) + ' esc ' + vv.scale.toFixed(2) + ' off ' + Math.round(vv.offsetLeft) + ',' + Math.round(vv.offsetTop) : '') +
+    '\ntoque: ' + pTouch + '\nclic: ' + pClick;
+}
+document.addEventListener('touchstart', e => { const t0 = e.touches[0]; pTouch = Math.round(t0.clientX) + ',' + Math.round(t0.clientY) + ' → ' + dsc(document.elementFromPoint(t0.clientX, t0.clientY)); pShow(); }, { passive: true, capture: true });
+document.addEventListener('click', e => { pClick = dsc(e.target); pShow(); }, true);
+window.addEventListener('resize', pShow);
+window.addEventListener('orientationchange', () => setTimeout(pShow, 400));
+
 /* ---------- arranque ---------- */
+applyLang(); pShow();
 document.addEventListener('touchstart', () => {}, { passive: true }); // permite que :active (efecto al presionar) funcione en iOS
 getWorker(); // empieza a preparar el diccionario en segundo plano
 applyPrefs();
