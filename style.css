@@ -69,12 +69,11 @@
 
 
 /* Márgenes laterales seguros (muesca del iPhone en horizontal).
-   --sl = margen izquierdo, --sr = margen derecho. El lado SIN muesca no necesita margen. */
+   --sl = margen izquierdo, --sr = margen derecho. Se aplican a los DOS lados por igual;
+   los fondos y las líneas de las barras sí llegan hasta el borde. */
 :root{--sl:0px;--sr:0px}
 @media (orientation:landscape){
   :root{--sl:env(safe-area-inset-left,0px);--sr:env(safe-area-inset-right,0px)}
-  :root[data-notch="left"]{--sr:0px}     /* muesca a la izquierda: la derecha se aprovecha completa */
-  :root[data-notch="right"]{--sl:0px}    /* muesca a la derecha: la izquierda se aprovecha completa */
 }
 
 
@@ -198,7 +197,6 @@ ruby rt{font-size:.5em;font-weight:500;color:var(--dim);letter-spacing:.02em}   
   html .pill{padding:12px 18px;font-size:15px}                  /* botones más grandes ('html' hace que esta regla gane sobre la de la sección 6) */
   #play{width:56px;height:56px}
   .deck{gap:10px;padding-top:10px;padding-bottom:calc(env(safe-area-inset-bottom,0px) * .5 + 8px)}
-  .stop{padding-left:calc(var(--sl) + 12px);padding-right:calc(var(--sr) + 12px)}   /* título y botón ‹ más cerca del borde, sin quedar pegados */
 }
 .toast{position:fixed;left:50%;bottom:calc(150px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 14px;border-radius:var(--r-sm);font-size:14px;z-index:20;max-width:88vw;text-align:center}
 

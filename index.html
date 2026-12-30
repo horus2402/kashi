@@ -29,7 +29,7 @@
         <button type="submit" data-t="btn_search">Buscar</button>
       </form>
     </header>
-    <div class="tools"><button id="paste" class="pill" type="button" data-t="paste_manual">Pegar letra manualmente</button><span id="ver">v7 · 30 dic 2026</span></div>
+    <div class="tools"><button id="paste" class="pill" type="button" data-t="paste_manual">Pegar letra manualmente</button><span id="ver">v8 · 30 dic 2026</span></div>
     <div id="results" class="list"><p class="msg" data-t="hint_search">Escribe el nombre de una canción, en japonés o en romaji. Para resultados más precisos agrega el artista.</p></div>
   </section>
 
@@ -722,19 +722,6 @@ function relayout() {
   window.scrollTo(0, 0); void document.body.offsetHeight;
 }
 window.addEventListener('orientationchange', () => { setTimeout(relayout, 300); setTimeout(relayout, 900); });
-
-/* ---------- lado de la muesca en horizontal ---------- */
-// En horizontal, el lado de la muesca necesita margen; el otro lado se aprovecha completo.
-// Si no se puede saber el lado, se deja margen en los dos (lo más seguro).
-function applyNotch() {
-  const root = document.documentElement;
-  const o = typeof window.orientation === 'number' ? window.orientation : (screen.orientation ? screen.orientation.angle : 0);
-  const side = innerWidth <= innerHeight ? '' : (o === 90 ? 'left' : (o === -90 || o === 270 ? 'right' : ''));
-  if (side) root.dataset.notch = side; else delete root.dataset.notch;
-}
-window.addEventListener('orientationchange', () => { setTimeout(applyNotch, 350); });
-window.addEventListener('resize', applyNotch);
-applyNotch();
 
 /* ---------- arranque ---------- */
 applyLang();
