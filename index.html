@@ -1,0 +1,367 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#14172b">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Kashi">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-192.png">
+<title>Kashi 歌詞</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho+B1:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#14172b; --surf:#1d2140; --line:#2d3260; --ink:#ece9f7; --dim:#9296bd; --hot:#e4465b;
+  --hotsoft:rgba(228,70,91,.15);
+  --ui:system-ui,-apple-system,"Hiragino Sans","Noto Sans JP",sans-serif;
+  --jp:"Shippori Mincho B1","Hiragino Mincho ProN","Yu Mincho","Noto Serif JP",serif;
+  --fs:22px;
+  color-scheme:dark;
+}
+@media (prefers-color-scheme:light){
+  :root{--bg:#f5f3fa;--surf:#ffffff;--line:#dcd8ec;--ink:#1a1d3a;--dim:#666b95;--hot:#c9304a;--hotsoft:rgba(201,48,74,.10);color-scheme:light}
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
+html,body{height:100%;margin:0;background:var(--bg);color:var(--ink);font-family:var(--ui);overscroll-behavior:none}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+button:focus-visible,input:focus-visible{outline:2px solid var(--hot);outline-offset:2px}
+
+/* ---------- vistas principales ---------- */
+#app{height:100%;display:flex;flex-direction:column;padding-top:env(safe-area-inset-top,0px)}
+.view{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:0 16px 24px}
+.top{position:sticky;top:0;background:var(--bg);padding:14px 0 12px;z-index:2}
+.top h1{margin:0;font-size:22px;font-weight:650}
+#sf{display:flex;gap:8px}
+#q{flex:1;min-width:0;font:inherit;font-size:17px;padding:12px 14px;border-radius:12px;border:1px solid var(--line);background:var(--surf);color:var(--ink)}
+#sf button{padding:0 16px;border-radius:12px;background:var(--hot);color:#fff;font-weight:600}
+.list{display:flex;flex-direction:column;gap:8px}
+.card{display:block;width:100%;text-align:left;padding:12px 14px;border-radius:12px;background:var(--surf);border:1px solid var(--line)}
+.card:active{background:var(--hotsoft)}
+.card b{display:block;font-size:16px;font-weight:600;line-height:1.35}
+.card span{display:block;color:var(--dim);font-size:14px;margin-top:2px}
+.card i{font-style:normal;font-size:12px;color:var(--hot);margin-left:6px}
+.msg{color:var(--dim);padding:28px 4px;line-height:1.5}
+.tabs{display:flex;border-top:1px solid var(--line);background:var(--surf);padding-bottom:env(safe-area-inset-bottom,0px)}
+.tabs button{flex:1;padding:14px 0;font-size:15px;color:var(--dim)}
+.tabs button[aria-current="page"]{color:var(--ink);font-weight:650;box-shadow:inset 0 2px 0 var(--hot)}
+
+/* ---------- vista de canción ---------- */
+#v-song{position:fixed;inset:0;display:flex;flex-direction:column;background:var(--bg);z-index:10;padding-top:env(safe-area-inset-top,0px)}
+.stop{display:flex;align-items:center;gap:6px;padding:8px 8px 8px 4px;border-bottom:1px solid var(--line)}
+.stop .ic{width:44px;height:44px;font-size:26px;line-height:1;border-radius:12px}
+.stop .meta{flex:1;min-width:0}
+.stop .meta b{display:block;font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.stop .meta span{display:block;font-size:13px;color:var(--dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#fav[aria-pressed="true"]{color:var(--hot)}
+#lyrics{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:20px 20px 45vh;font-family:var(--jp);font-size:var(--fs);line-height:2.35;font-weight:500}
+#fstat{font-family:var(--ui);font-size:13px;color:var(--dim);line-height:1.4;margin-bottom:10px}
+.ln{margin:0 0 .55em;padding:2px 10px;border-left:3px solid transparent;border-radius:4px;overflow-wrap:anywhere}
+.ln.gap{height:.9em;margin:0}
+ruby rt{font-size:.5em;font-weight:500;color:var(--dim);letter-spacing:.02em}
+.nofuri rt{display:none}
+.nofuri .ln{line-height:1.9}
+.karaoke .ln{opacity:.36;transition:opacity .2s}
+.karaoke .ln.now{opacity:1;background:var(--hotsoft);border-left-color:var(--hot)}
+.karaoke .ln.now rt{color:var(--ink)}
+.deck{border-top:1px solid var(--line);background:var(--surf);padding:10px 12px calc(10px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;gap:10px}
+#kbar{display:flex;align-items:center;gap:8px}
+#play{width:52px;height:52px;border-radius:50%;background:var(--hot);color:#fff;font-size:20px}
+#clock{min-width:56px;font-variant-numeric:tabular-nums;font-size:18px;font-weight:600}
+#kbar .sp{flex:1}
+.pill{padding:10px 12px;border-radius:10px;border:1px solid var(--line);font-size:14px;white-space:nowrap}
+.pill[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.pill:disabled{opacity:.4}
+.row{display:flex;gap:8px;justify-content:space-between}
+#off{font-size:12px;color:var(--dim);text-align:center;min-width:44px;font-variant-numeric:tabular-nums}
+.toast{position:fixed;left:50%;bottom:calc(150px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 14px;border-radius:10px;font-size:14px;z-index:20;max-width:88vw;text-align:center}
+@media (prefers-reduced-motion:reduce){.karaoke .ln{transition:none}}
+</style>
+</head>
+<body>
+<main id="app">
+  <section id="v-search" class="view">
+    <header class="top">
+      <form id="sf" role="search">
+        <input id="q" type="search" placeholder="Canción o artista" enterkeyhint="search" autocomplete="off" autocapitalize="off" spellcheck="false">
+        <button type="submit">Buscar</button>
+      </form>
+    </header>
+    <div id="results" class="list"><p class="msg">Escribe el nombre de una canción, en japonés o en romaji. Para resultados más precisos agrega el artista.</p></div>
+  </section>
+
+  <section id="v-favs" class="view" hidden>
+    <header class="top"><h1>Favoritas</h1></header>
+    <div id="favlist" class="list"></div>
+  </section>
+
+  <nav class="tabs">
+    <button data-tab="search" aria-current="page">Buscar</button>
+    <button data-tab="favs">Favoritas</button>
+  </nav>
+</main>
+
+<section id="v-song" hidden>
+  <header class="stop">
+    <button id="back" class="ic" aria-label="Volver">‹</button>
+    <div class="meta"><b id="st"></b><span id="sa"></span></div>
+    <button id="fav" class="ic" aria-label="Guardar en favoritas" aria-pressed="false">♡</button>
+  </header>
+  <div id="lyrics"></div>
+  <footer class="deck">
+    <div id="kbar" hidden>
+      <button id="play" aria-label="Iniciar">▶</button>
+      <div id="clock">0:00</div>
+      <button id="restart" class="pill">Reiniciar</button>
+      <span class="sp"></span>
+      <button id="early" class="pill" aria-label="Resaltar más pronto">Más pronto</button>
+      <span id="off">0.0 s</span>
+      <button id="late" class="pill" aria-label="Resaltar más tarde">Más tarde</button>
+    </div>
+    <div class="row">
+      <button id="furi" class="pill" aria-pressed="true">ふりがな</button>
+      <button id="smaller" class="pill" aria-label="Letra más pequeña">A−</button>
+      <button id="bigger" class="pill" aria-label="Letra más grande">A+</button>
+      <button id="kmode" class="pill" aria-pressed="false">Karaoke</button>
+    </div>
+  </footer>
+</section>
+
+<script src="https://cdn.jsdelivr.net/npm/kuromoji@0.1.2/build/kuromoji.js" defer></script>
+<script>
+(() => {
+'use strict';
+const $ = s => document.querySelector(s);
+const esc = s => s.replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const DICT = 'https://cdn.jsdelivr.net/npm/kuromoji@0.1.2/dict/';
+
+/* ---------- almacenamiento local ---------- */
+const load = (k, d) => { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch { return d; } };
+const save = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} };
+let favs = load('kashi.favs', []);
+const prefs = Object.assign({ furi: true, fs: 22 }, load('kashi.prefs', {}));
+const savePrefs = () => save('kashi.prefs', prefs);
+
+/* ---------- furigana (kuromoji) ---------- */
+let tokenizer = null, tokPromise = null;
+function ensureTokenizer() {
+  if (tokPromise) return tokPromise;
+  tokPromise = new Promise(resolve => {
+    const start = () => {
+      if (!window.kuromoji) return resolve(null);
+      kuromoji.builder({ dicPath: DICT }).build((err, t) => {
+        if (err) { console.error(err); tokPromise = null; resolve(null); }
+        else { tokenizer = t; resolve(t); }
+      });
+    };
+    if (window.kuromoji) start();
+    else window.addEventListener('load', start, { once: true });
+  });
+  return tokPromise;
+}
+const kanjiRe = /[\u3400-\u4dbf\u4e00-\u9fff々〆ヶ]/;
+const toHira = s => s.replace(/[\u30a1-\u30f6]/g, c => String.fromCharCode(c.charCodeAt(0) - 0x60));
+function rubyToken(surface, reading) {
+  if (!kanjiRe.test(surface) || !reading || reading === '*') return esc(surface);
+  const a = [...surface], b = [...toHira(reading)];
+  let pre = '', suf = '';
+  while (a.length > 1 && b.length > 1 && !kanjiRe.test(a[0]) && toHira(a[0]) === b[0]) { pre += a.shift(); b.shift(); }
+  while (a.length > 1 && b.length > 1 && !kanjiRe.test(a[a.length - 1]) && toHira(a[a.length - 1]) === b[b.length - 1]) { suf = a.pop() + suf; b.pop(); }
+  return esc(pre) + '<ruby>' + esc(a.join('')) + '<rt>' + esc(b.join('')) + '</rt></ruby>' + esc(suf);
+}
+const furiCache = new Map();
+function lineHtml(text) {
+  if (!tokenizer) return esc(text);
+  if (furiCache.has(text)) return furiCache.get(text);
+  let html;
+  try { html = tokenizer.tokenize(text).map(t => rubyToken(t.surface_form, t.reading)).join(''); }
+  catch { html = esc(text); }
+  furiCache.set(text, html);
+  return html;
+}
+
+/* ---------- LRCLIB ---------- */
+async function searchSongs(q) {
+  const r = await fetch('https://lrclib.net/api/search?q=' + encodeURIComponent(q));
+  if (!r.ok) throw new Error('HTTP ' + r.status);
+  const data = await r.json();
+  return data
+    .filter(x => !x.instrumental && (x.syncedLyrics || x.plainLyrics))
+    .map(x => ({ id: x.id, title: x.trackName, artist: x.artistName, album: x.albumName, duration: x.duration, plain: x.plainLyrics || '', synced: x.syncedLyrics || '' }));
+}
+function parseLrc(s) {
+  const out = [];
+  for (const raw of s.split(/\r?\n/)) {
+    const stamps = [...raw.matchAll(/\[(\d+):(\d+(?:\.\d+)?)\]/g)];
+    if (!stamps.length) continue;
+    const text = raw.replace(/\[[^\]]*\]/g, '').trim();
+    for (const m of stamps) out.push({ t: parseInt(m[1], 10) * 60 + parseFloat(m[2]), text });
+  }
+  return out.sort((x, y) => x.t - y.t);
+}
+
+/* ---------- navegación ---------- */
+const tabs = { search: $('#v-search'), favs: $('#v-favs') };
+function showTab(name) {
+  for (const [k, el] of Object.entries(tabs)) el.hidden = k !== name;
+  document.querySelectorAll('.tabs button').forEach(b => { if (b.dataset.tab === name) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); });
+  if (name === 'favs') renderFavs();
+}
+document.querySelectorAll('.tabs button').forEach(b => b.addEventListener('click', () => showTab(b.dataset.tab)));
+
+/* ---------- búsqueda ---------- */
+let found = [];
+const cardHtml = (s, i, attr) => `<button class="card" ${attr}="${i}"><b>${esc(s.title)}${s.synced ? '<i>karaoke</i>' : ''}</b><span>${esc(s.artist)}${s.album ? ' · ' + esc(s.album) : ''}</span></button>`;
+$('#sf').addEventListener('submit', async e => {
+  e.preventDefault();
+  const q = $('#q').value.trim();
+  if (!q) return;
+  $('#q').blur();
+  const box = $('#results');
+  box.innerHTML = '<p class="msg">Buscando…</p>';
+  try {
+    found = await searchSongs(q);
+    box.innerHTML = found.length
+      ? found.map((s, i) => cardHtml(s, i, 'data-i')).join('')
+      : '<p class="msg">No encontré letras para esa búsqueda. Prueba con el título en japonés, o con romaji más el nombre del artista.</p>';
+  } catch (err) {
+    box.innerHTML = '<p class="msg">No se pudo conectar con el servicio de letras. Revisa tu conexión e inténtalo de nuevo.</p>';
+  }
+});
+$('#results').addEventListener('click', e => { const b = e.target.closest('[data-i]'); if (b) openSong(found[+b.dataset.i]); });
+
+/* ---------- favoritas ---------- */
+function renderFavs() {
+  const box = $('#favlist');
+  box.innerHTML = favs.length
+    ? favs.map((s, i) => cardHtml(s, i, 'data-f')).join('')
+    : '<p class="msg">Aún no tienes favoritas. Abre una canción y toca el corazón para guardarla; se queda disponible sin conexión.</p>';
+}
+$('#favlist').addEventListener('click', e => { const b = e.target.closest('[data-f]'); if (b) openSong(favs[+b.dataset.f]); });
+const isFav = s => favs.some(f => f.id === s.id);
+function paintFav() {
+  const on = isFav(song);
+  $('#fav').textContent = on ? '♥' : '♡';
+  $('#fav').setAttribute('aria-pressed', on);
+  $('#fav').setAttribute('aria-label', on ? 'Quitar de favoritas' : 'Guardar en favoritas');
+}
+$('#fav').addEventListener('click', () => {
+  if (isFav(song)) favs = favs.filter(f => f.id !== song.id); else favs.unshift(song);
+  save('kashi.favs', favs); paintFav();
+});
+
+/* ---------- vista de canción ---------- */
+let song = null, lines = [], synced = false;
+const lyricsEl = $('#lyrics');
+function applyPrefs() {
+  document.documentElement.style.setProperty('--fs', prefs.fs + 'px');
+  lyricsEl.classList.toggle('nofuri', !prefs.furi);
+  $('#furi').setAttribute('aria-pressed', prefs.furi);
+}
+function renderLyrics() {
+  const status = '<div id="fstat"></div>';
+  lyricsEl.innerHTML = status + lines.map((l, i) =>
+    l.text ? `<p class="ln" data-i="${i}">${lineHtml(l.text)}</p>` : `<p class="ln gap" data-i="${i}"></p>`).join('');
+  K.idx = -1;
+  if (K.on) setNow(pos());
+}
+function openSong(s) {
+  song = s;
+  synced = !!s.synced;
+  lines = synced ? parseLrc(s.synced) : s.plain.split(/\r?\n/).map(t => ({ t: null, text: t.trim() }));
+  $('#st').textContent = s.title;
+  $('#sa').textContent = s.artist;
+  $('#v-song').hidden = false;
+  history.pushState({ song: 1 }, '');
+  K.on = false; kReset();
+  $('#kmode').setAttribute('aria-pressed', 'false');
+  $('#kmode').disabled = !synced;
+  $('#kbar').hidden = true;
+  lyricsEl.classList.remove('karaoke');
+  applyPrefs(); paintFav(); renderLyrics();
+  lyricsEl.scrollTop = 0;
+  const note = synced ? '' : 'Esta letra no trae tiempos, así que no hay modo karaoke.';
+  $('#fstat').textContent = note;
+  if (!tokenizer) {
+    $('#fstat').textContent = ('Preparando furigana… la primera vez tarda un poco más. ' + note).trim();
+    ensureTokenizer().then(t => {
+      if (song !== s) return;
+      renderLyrics();
+      $('#fstat').textContent = ((t ? '' : 'No se pudo cargar el diccionario de furigana. Revisa tu conexión. ') + note).trim();
+    });
+  }
+}
+function closeSong() {
+  kPause(); K.on = false; $('#v-song').hidden = true; song = null;
+}
+$('#back').addEventListener('click', () => history.back());
+window.addEventListener('popstate', () => { if (!$('#v-song').hidden) closeSong(); });
+
+$('#furi').addEventListener('click', () => { prefs.furi = !prefs.furi; savePrefs(); applyPrefs(); });
+$('#bigger').addEventListener('click', () => { prefs.fs = Math.min(40, prefs.fs + 2); savePrefs(); applyPrefs(); });
+$('#smaller').addEventListener('click', () => { prefs.fs = Math.max(14, prefs.fs - 2); savePrefs(); applyPrefs(); });
+
+/* ---------- modo karaoke (cronómetro) ---------- */
+const K = { on: false, run: false, p0: -3, t0: 0, off: 0, raf: 0, idx: -1 };
+const pos = () => (K.run ? K.p0 + (performance.now() - K.t0) / 1000 : K.p0) + K.off;
+const fmt = s => Math.floor(s / 60) + ':' + String(Math.floor(s % 60)).padStart(2, '0');
+function setClock(p) { $('#clock').textContent = p < 0 ? String(Math.ceil(-p)) : fmt(p); }
+function setNow(p) {
+  let idx = -1;
+  for (let i = 0; i < lines.length; i++) { if (lines[i].t <= p) idx = i; else break; }
+  if (idx === K.idx) return;
+  const old = lyricsEl.querySelector('.ln.now'); if (old) old.classList.remove('now');
+  K.idx = idx;
+  const el = idx >= 0 ? lyricsEl.querySelector(`.ln[data-i="${idx}"]`) : null;
+  if (el && !el.classList.contains('gap')) {
+    el.classList.add('now');
+    el.scrollIntoView({ block: 'center', behavior: 'smooth' });
+  }
+}
+function tick() { const p = pos(); setClock(p); setNow(p); if (K.run) K.raf = requestAnimationFrame(tick); }
+let wl = null;
+async function lock() { try { wl = await navigator.wakeLock.request('screen'); } catch {} }
+function unlock() { try { wl && wl.release(); } catch {} wl = null; }
+document.addEventListener('visibilitychange', () => { if (K.run && document.visibilityState === 'visible') lock(); });
+function kPlay() { K.t0 = performance.now(); K.run = true; $('#play').textContent = '⏸'; $('#play').setAttribute('aria-label', 'Pausar'); lock(); tick(); }
+function kPause() {
+  if (K.run) { K.p0 = K.p0 + (performance.now() - K.t0) / 1000; K.run = false; }
+  cancelAnimationFrame(K.raf); unlock();
+  $('#play').textContent = '▶'; $('#play').setAttribute('aria-label', 'Iniciar');
+}
+function kReset() { kPause(); K.p0 = -3; K.idx = -1; setClock(-3); const o = lyricsEl.querySelector('.ln.now'); if (o) o.classList.remove('now'); lyricsEl.scrollTop = 0; }
+function setOff(v) { K.off = Math.round(v * 10) / 10; $('#off').textContent = (K.off > 0 ? '+' : '') + K.off.toFixed(1) + ' s'; if (K.on) tick(); }
+
+$('#kmode').addEventListener('click', () => {
+  if (!synced) return;
+  K.on = !K.on;
+  $('#kmode').setAttribute('aria-pressed', K.on);
+  $('#kbar').hidden = !K.on;
+  lyricsEl.classList.toggle('karaoke', K.on);
+  if (K.on) { kReset(); setOff(K.off); } else { kPause(); const o = lyricsEl.querySelector('.ln.now'); if (o) o.classList.remove('now'); }
+});
+$('#play').addEventListener('click', () => (K.run ? kPause() : kPlay()));
+$('#restart').addEventListener('click', kReset);
+$('#early').addEventListener('click', () => setOff(K.off + 0.5));
+$('#late').addEventListener('click', () => setOff(K.off - 0.5));
+lyricsEl.addEventListener('click', e => {
+  if (!K.on) return;
+  const el = e.target.closest('.ln'); if (!el) return;
+  const l = lines[+el.dataset.i]; if (!l) return;
+  K.p0 = l.t - K.off; K.t0 = performance.now(); K.idx = -1;
+  if (!K.run) tick(); else setNow(pos());
+});
+
+/* ---------- arranque ---------- */
+applyPrefs();
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+})();
+</script>
+</body>
+</html>
