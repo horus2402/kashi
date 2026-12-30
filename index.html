@@ -29,7 +29,7 @@
         <button type="submit" data-t="btn_search">Buscar</button>
       </form>
     </header>
-    <div class="tools"><button id="paste" class="pill" type="button" data-t="paste_manual">Pegar letra manualmente</button><span id="ver">v8 · 30 dic 2026</span></div>
+    <div class="tools"><button id="paste" class="pill" type="button" data-t="paste_manual">Pegar letra manualmente</button><span id="ver">v9 · 30 dic 2026</span></div>
     <div id="results" class="list"><p class="msg" data-t="hint_search">Escribe el nombre de una canción, en japonés o en romaji. Para resultados más precisos agrega el artista.</p></div>
   </section>
 
@@ -90,9 +90,6 @@
         <button id="early" class="pill" data-ta="earlier_a" aria-label="Resaltar más pronto" data-t="earlier">Más pronto</button>
         <span id="off">0.0 s</span>
         <button id="late" class="pill" data-ta="later_a" aria-label="Resaltar más tarde" data-t="later">Más tarde</button>
-      </div>
-      <div class="kr">
-        <button id="restart" class="pill" data-t="restart">Reiniciar</button>
       </div>
     </div>
     <div class="row">
@@ -527,7 +524,6 @@ $('#kmode').addEventListener('click', () => {
   if (K.on) { kReset(); setOff(K.off); } else { kPause(); const o = lyricsEl.querySelector('.ln.now'); if (o) o.classList.remove('now'); }
 });
 $('#play').addEventListener('click', () => (K.run ? kPause() : kPlay()));
-$('#restart').addEventListener('click', kReset);
 $('#early').addEventListener('click', () => setOff(K.off + 0.5));
 $('#late').addEventListener('click', () => setOff(K.off - 0.5));
 lyricsEl.addEventListener('click', e => {

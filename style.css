@@ -173,30 +173,34 @@ ruby rt{font-size:.5em;font-weight:500;color:var(--dim);letter-spacing:.02em}   
 .row{display:flex;gap:8px;justify-content:space-between}     /* fila: ふりがな, A−, A+, Karaoke */
 
 /* Barra del karaoke.
-   VERTICAL:   ▶ reloj ·········· Reiniciar
+   VERTICAL:   ▶ reloj
                [  Más pronto  ]  0.0 s  [  Más tarde  ]                                   */
-#kbar{display:grid;grid-template-columns:1fr auto;grid-template-areas:"kl kr" "kc kc";gap:8px 10px;align-items:center}
-.kl{grid-area:kl;display:flex;align-items:center;gap:10px}
-.kc{grid-area:kc;display:flex;align-items:center;gap:8px}
+#kbar{display:flex;flex-direction:column;gap:8px}
+.kl{display:flex;align-items:center;gap:10px}                  /* ▶ y reloj */
+.kc{display:flex;align-items:center;gap:8px}
 .kc .pill{flex:1;padding:12px 8px}                              /* Más pronto / Más tarde */
-.kr{grid-area:kr;justify-self:end}
 #off{font-size:12px;color:var(--dim);text-align:center;min-width:44px;font-variant-numeric:tabular-nums}
 #play{width:52px;height:52px;border-radius:50%;background:var(--hot);color:var(--on-hot);display:grid;place-items:center}   /* botón ▶ / ⏸ */
 #play svg{width:22px;height:22px;display:block}
 #play:active:not(:disabled){background:var(--hot-press);transform:scale(.92)}   /* más oscuro y más pequeño al presionar */
 #clock{min-width:56px;font-variant-numeric:tabular-nums;font-size:18px;font-weight:600}
 
-/* HORIZONTAL (teléfono girado): una sola fila, con el tiempo al centro
-   ▶ reloj ····· [Más pronto]  0.0 s  [Más tarde] ····· Reiniciar
-   Los botones son más grandes y el panel usa mejor el alto disponible. */
+/* HORIZONTAL (teléfono girado): todos los botones en UNA fila abajo, y ▶ con el tiempo FLOTANDO sobre la letra
+   Fila de abajo:  ふりがな  A−  [Más pronto]  0.0 s  [Más tarde]  A+  Karaoke
+   Flotando:       ▶ 0:42   (con fondo difuminado solo alrededor del botón y el tiempo)             */
 @media (orientation:landscape) and (max-height:720px){
-  #kbar{grid-template-columns:1fr auto 1fr;grid-template-areas:"kl kc kr";gap:0 16px}
-  .kc{display:grid;grid-template-columns:136px auto 136px;gap:14px;align-items:center}   /* botones del mismo ancho: el tiempo queda al centro */
-  .kc .pill{width:100%;padding:13px 10px}
+  .deck{position:relative;flex-direction:row;align-items:center;justify-content:space-between;gap:12px;padding-top:10px;padding-bottom:calc(env(safe-area-inset-bottom,0px) * .5 + 10px)}
+  #kbar,.kc,.row{display:contents}                              /* los botones pasan a ser de la misma fila */
+  #furi{order:1} #smaller{order:2} #early{order:3} #off{order:4} #late{order:5} #bigger{order:6} #kmode{order:7}
+  .kc .pill{flex:0 0 auto;padding:13px 22px}
   #off{min-width:56px;font-size:13px}
   html .pill{padding:12px 18px;font-size:15px}                  /* botones más grandes ('html' hace que esta regla gane sobre la de la sección 6) */
   #play{width:56px;height:56px}
-  .deck{gap:10px;padding-top:10px;padding-bottom:calc(env(safe-area-inset-bottom,0px) * .5 + 8px)}
+  .kl{position:absolute;left:calc(var(--sl) + 14px);bottom:calc(100% + 12px);gap:12px;padding:6px 22px 6px 6px;border-radius:999px;
+      border:1px solid rgba(255,255,255,.14);
+      background:rgba(0,0,0,.30);                                              /* respaldo si el iPhone no soporta color-mix */
+      background:color-mix(in srgb,var(--bg) 35%,transparent);               /* fondo translúcido del color del tema */
+      -webkit-backdrop-filter:blur(14px) saturate(1.2);backdrop-filter:blur(14px) saturate(1.2)}   /* difuminado de lo que hay detrás */
 }
 .toast{position:fixed;left:50%;bottom:calc(150px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 14px;border-radius:var(--r-sm);font-size:14px;z-index:20;max-width:88vw;text-align:center}
 
