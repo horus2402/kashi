@@ -29,7 +29,7 @@
         <button type="submit" data-t="btn_search">Buscar</button>
       </form>
     </header>
-    <div class="tools"><button id="paste" class="pill" type="button" data-t="paste_manual">Pegar letra manualmente</button><span id="ver">v10 · 30 dic 2026</span></div>
+    <div class="tools"><button id="paste" class="pill" type="button" data-t="paste_manual">Pegar letra manualmente</button><span id="ver">v12 · 30 dic 2026</span></div>
     <div id="results" class="list"><p class="msg" data-t="hint_search">Escribe el nombre de una canción, en japonés o en romaji. Para resultados más precisos agrega el artista.</p></div>
   </section>
 
@@ -82,6 +82,9 @@
   <div id="lyrics"></div>
   <footer class="deck">
     <div id="kbar" hidden>
+      <div class="kr">
+        <button id="restart" data-ta="restart" aria-label="Reiniciar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/></svg></button>
+      </div>
       <div class="kl">
         <button id="play" aria-label="Iniciar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 4.5v15L19.5 12z" fill="currentColor" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></button>
         <div id="clock">0:00</div>
@@ -96,7 +99,7 @@
       <button id="furi" class="pill" aria-pressed="true">ふりがな</button>
       <button id="smaller" class="pill" data-ta="smaller" aria-label="Letra más pequeña">A−</button>
       <button id="bigger" class="pill" data-ta="bigger" aria-label="Letra más grande">A+</button>
-      <button id="kmode" class="pill" aria-pressed="false">Karaoke</button>
+      <button id="kmode" class="pill" aria-pressed="false">カラオケ</button>
     </div>
   </footer>
 </section>
@@ -465,7 +468,7 @@ function openSong(s) {
   });
 }
 function closeSong() {
-  kPause(); K.on = false; closeWord(); $('#v-song').hidden = true; song = null;
+  kPause(); if (K.on) kSave(); K.on = false; closeWord(); $('#v-song').hidden = true; song = null;
 }
 $('#back').addEventListener('click', () => history.back());
 window.addEventListener('popstate', () => { if (!$('#v-song').hidden) closeSong(); });
@@ -511,6 +514,9 @@ function kPause() {
   cancelAnimationFrame(K.raf); unlock();
   $('#play').innerHTML = ICON_PLAY; $('#play').setAttribute('aria-label', tr('play'));
 }
+const kSaved = {};   // dónde se quedó el karaoke en cada canción (mientras la app esté abierta)
+function kSave() { if (!song) return; if (K.done || K.p0 <= -3.4) delete kSaved[song.id]; else kSaved[song.id] = K.p0; }
+function kRestore(v) { kPause(); K.done = false; K.p0 = v; K.idx = -1; setClock(pos()); }
 function kReset() { kPause(); K.done = false; K.p0 = -3.5; K.idx = -1; setClock(-3.5); const o = lyricsEl.querySelector('.ln.now'); if (o) o.classList.remove('now'); lyricsEl.scrollTop = 0; }
 function setOff(v) { K.off = Math.round(v * 10) / 10; $('#off').textContent = (K.off > 0 ? '+' : '') + K.off.toFixed(1) + ' s'; if (K.on) tick(); }
 
@@ -521,8 +527,10 @@ $('#kmode').addEventListener('click', () => {
   $('#kmode').setAttribute('aria-pressed', K.on);
   $('#kbar').hidden = !K.on;
   lyricsEl.classList.toggle('karaoke', K.on);
-  if (K.on) { kReset(); setOff(K.off); } else { kPause(); const o = lyricsEl.querySelector('.ln.now'); if (o) o.classList.remove('now'); }
+  if (K.on) { if (song && kSaved[song.id] != null) kRestore(kSaved[song.id]); else kReset(); setOff(K.off); }
+  else { kPause(); kSave(); const o = lyricsEl.querySelector('.ln.now'); if (o) o.classList.remove('now'); }
 });
+$('#restart').addEventListener('click', () => { kReset(); kSave(); });
 $('#play').addEventListener('click', () => (K.run ? kPause() : kPlay()));
 $('#early').addEventListener('click', () => setOff(K.off + 0.5));
 $('#late').addEventListener('click', () => setOff(K.off - 0.5));
@@ -718,6 +726,16 @@ function relayout() {
   window.scrollTo(0, 0); void document.body.offsetHeight;
 }
 window.addEventListener('orientationchange', () => { setTimeout(relayout, 300); setTimeout(relayout, 900); });
+
+/* ---------- karaoke: la línea actual se queda centrada al girar el teléfono ---------- */
+function recenter() {
+  if (!K.on) return;
+  const el = lyricsEl.querySelector('.ln.now');
+  if (el) el.scrollIntoView({ block: 'center', behavior: 'auto' });
+}
+window.addEventListener('orientationchange', () => { [350, 900, 1500].forEach(ms => setTimeout(recenter, ms)); });   // varios intentos: iOS termina de acomodar la pantalla poco a poco
+let recenterTimer = 0;
+window.addEventListener('resize', () => { clearTimeout(recenterTimer); recenterTimer = setTimeout(recenter, 150); });
 
 /* ---------- arranque ---------- */
 applyLang();
