@@ -29,7 +29,7 @@
         <button type="submit" data-t="btn_search">Buscar</button>
       </form>
     </header>
-    <div class="tools"><button id="paste" class="pill" type="button" data-t="paste_manual">Pegar letra manualmente</button><span id="ver">v13 · 30 dic 2026</span></div>
+    <div class="tools"><button id="paste" class="pill" type="button" data-t="paste_manual">Pegar letra manualmente</button><span id="ver">v14 · 30 dic 2026</span></div>
     <div id="results" class="list"><p class="msg" data-t="hint_search">Escribe el nombre de una canción, en japonés o en romaji. Para resultados más precisos agrega el artista.</p></div>
   </section>
 
@@ -77,8 +77,10 @@
   <header class="stop">
     <button id="back" class="ic" data-ta="back" aria-label="Volver">‹</button>
     <div class="meta"><b id="st"></b><span id="sa"></span></div>
+    <button id="ybtn" class="ic" data-ta="yt_title" aria-label="Video de YouTube" aria-pressed="false" hidden><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="5" width="19" height="14" rx="3.5"/><path d="M10 9.2v5.6l4.8-2.8z" fill="currentColor"/></svg></button>
     <button id="fav" class="ic" aria-label="Guardar en favoritas" aria-pressed="false">♡</button>
   </header>
+  <div id="ybox" hidden></div>
   <div id="lyrics"></div>
   <footer class="deck">
     <div id="kbar" hidden>
@@ -103,6 +105,17 @@
     </div>
   </footer>
 </section>
+
+<div id="ysheet" hidden>
+  <div class="wh">
+    <div class="wt"><b data-t="yt_title">Video de YouTube</b></div>
+    <button id="yclose" class="ic2" data-ta="close" aria-label="Cerrar">✕</button>
+  </div>
+  <p class="hint" data-t="yt_hint">Pega el enlace de un video (por ejemplo, una versión sin voz). La letra se sincroniza con el video; si hay desfase, ajústalo con Más pronto / Más tarde.</p>
+  <input id="yinput" data-tph="yt_ph" placeholder="https://youtu.be/..." autocomplete="off" autocapitalize="off" spellcheck="false" inputmode="url">
+  <div class="row2"><button id="yuse" class="pill go" type="button" data-t="yt_use">Usar este video</button><button id="yremove" class="pill" type="button" data-t="yt_remove">Quitar video</button></div>
+  <p id="ymsg" class="hint"></p>
+</div>
 
 <div id="wsheet" hidden>
   <div class="wh">
@@ -158,6 +171,11 @@ const I18N = {
     clip_empty:'El portapapeles está vacío. Copia primero la letra.',
     clip_fail:'No se pudo leer el portapapeles. Mantén presionado el cuadro de abajo y elige Pegar.',
     no_title:'Sin título', pasted_artist:'Letra pegada',
+    yt_title:'Video de YouTube', yt_hint:'Pega el enlace de un video (por ejemplo, una versión sin voz). La letra se sincroniza con el video; si hay desfase, ajústalo con Más pronto / Más tarde.',
+    yt_ph:'https://youtu.be/...', yt_use:'Usar este video', yt_remove:'Quitar video', yt_bad:'No reconocí ese enlace de YouTube.',
+    yt_err_api:'No se pudo cargar el reproductor de YouTube. Revisa tu conexión.',
+    yt_err_embed:'YouTube no permite reproducir este video dentro de otras apps. Prueba con otra versión.',
+    yt_err_generic:'YouTube no pudo reproducir este video (código {c}).',
     settings:'Ajustes', language:'Idioma', appearance:'Apariencia', theme:'Tema', theme_auto:'Automático', theme_dark:'Oscuro', theme_light:'Claro',
     colors:'Colores', lyrics_style:'Letra', c_bg:'Fondo', c_surf:'Barras y tarjetas', c_line:'Líneas', c_ink:'Texto', c_dim:'Texto secundario', c_hot:'Acento',
     colors_for:'Editando los colores del tema {t}.', reset_colors:'Restaurar colores', size:'Tamaño', spacing:'Espacio entre líneas', font:'Fuente'
@@ -186,6 +204,11 @@ const I18N = {
     clip_empty:'The clipboard is empty. Copy the lyrics first.',
     clip_fail:'Could not read the clipboard. Press and hold the box below and choose Paste.',
     no_title:'Untitled', pasted_artist:'Pasted lyrics',
+    yt_title:'YouTube video', yt_hint:'Paste a video link (for example, an instrumental version). The lyrics sync to the video; if there is an offset, adjust it with Earlier / Later.',
+    yt_ph:'https://youtu.be/...', yt_use:'Use this video', yt_remove:'Remove video', yt_bad:'I did not recognize that YouTube link.',
+    yt_err_api:'Could not load the YouTube player. Check your connection.',
+    yt_err_embed:'YouTube does not allow this video to play inside other apps. Try another version.',
+    yt_err_generic:'YouTube could not play this video (code {c}).',
     settings:'Settings', language:'Language', appearance:'Appearance', theme:'Theme', theme_auto:'Automatic', theme_dark:'Dark', theme_light:'Light',
     colors:'Colors', lyrics_style:'Lyrics', c_bg:'Background', c_surf:'Bars and cards', c_line:'Lines', c_ink:'Text', c_dim:'Secondary text', c_hot:'Accent',
     colors_for:'Editing the colors of the {t} theme.', reset_colors:'Reset colors', size:'Size', spacing:'Line spacing', font:'Font'
@@ -434,9 +457,10 @@ function renderLyrics() {
   if (K.on) setNow(pos());
 }
 function openSong(s) {
+  ytDestroy();
   song = s;
   statusText = '';
-  closeWord();
+  closeWord(); closeY();
   synced = !!s.synced;
   lines = synced ? parseLrc(s.synced) : s.plain.split(/\r?\n/).map(t => ({ t: null, text: t.trim() }));
   $('#st').textContent = s.title;
@@ -446,6 +470,7 @@ function openSong(s) {
   K.on = false; kReset();
   $('#kmode').setAttribute('aria-pressed', 'false');
   $('#kmode').disabled = !synced;
+  $('#ybtn').hidden = !synced; paintY();
   $('#kbar').hidden = true;
   lyricsEl.classList.remove('karaoke');
   applyPrefs(); paintFav(); renderLyrics();
@@ -468,7 +493,7 @@ function openSong(s) {
   });
 }
 function closeSong() {
-  kPause(); if (K.on) kSave(); K.on = false; closeWord(); $('#v-song').hidden = true; song = null;
+  kPause(); if (K.on) kSave(); K.on = false; closeWord(); closeY(); ytDestroy(); $('#v-song').hidden = true; song = null;
 }
 $('#back').addEventListener('click', () => history.back());
 window.addEventListener('popstate', () => { if (!$('#v-song').hidden) closeSong(); });
@@ -487,7 +512,7 @@ function endTime() {
   const d = song && Number(song.duration);
   return d && d > lastT ? d : lastT + 20;
 }
-const pos = () => (K.run ? K.p0 + (performance.now() - K.t0) / 1000 : K.p0) + K.off;
+const pos = () => yOn() ? (Number(Y.player.getCurrentTime()) || 0) + K.off : (K.run ? K.p0 + (performance.now() - K.t0) / 1000 : K.p0) + K.off;
 const fmt = s => Math.floor(s / 60) + ':' + String(Math.floor(s % 60)).padStart(2, '0');
 function setClock(p) { $('#clock').textContent = K.done ? 'Fin' : (p < 0 ? String(Math.ceil(-p)) : fmt(p)); }
 function setNow(p) {
@@ -503,22 +528,110 @@ function setNow(p) {
   }
 }
 function finish() { kPause(); K.done = true; K.p0 = endTime() - K.off; setClock(0); }
-function tick() { const p = pos(); if (K.run && p >= endTime()) { finish(); return; } setClock(p); setNow(p); if (K.run) K.raf = requestAnimationFrame(tick); }
+function tick() { const p = pos(); if (K.run && !yOn() && p >= endTime()) { finish(); return; } setClock(yOn() ? p - K.off : p); setNow(p); if (K.run) K.raf = requestAnimationFrame(tick); }
 let wl = null;
 async function lock() { try { wl = await navigator.wakeLock.request('screen'); } catch {} }
 function unlock() { try { wl && wl.release(); } catch {} wl = null; }
 document.addEventListener('visibilitychange', () => { if (K.run && document.visibilityState === 'visible') lock(); });
-function kPlay() { if (K.done) kReset(); K.t0 = performance.now(); K.run = true; $('#play').innerHTML = ICON_PAUSE; $('#play').setAttribute('aria-label', tr('pause')); lock(); tick(); }
+function kPlay() { if (yOn()) { try { Y.player.playVideo(); } catch {} return; }   // con video, el estado lo informa el reproductor
+  if (ytWanted() && !Y.failed) return;   // el video todavía está cargando
+  if (K.done) kReset(); K.t0 = performance.now(); K.run = true; $('#play').innerHTML = ICON_PAUSE; $('#play').setAttribute('aria-label', tr('pause')); lock(); tick(); }
 function kPause() {
+  if (Y.player && Y.ready && Y.vid) {
+    try { Y.player.pauseVideo(); } catch {}
+    K.run = false; cancelAnimationFrame(K.raf); unlock();
+    $('#play').innerHTML = ICON_PLAY; $('#play').setAttribute('aria-label', tr('play'));
+    return;
+  }
   if (K.run) { K.p0 = K.p0 + (performance.now() - K.t0) / 1000; K.run = false; }
   cancelAnimationFrame(K.raf); unlock();
   $('#play').innerHTML = ICON_PLAY; $('#play').setAttribute('aria-label', tr('play'));
 }
 const kSaved = {};   // dónde se quedó el karaoke en cada canción (mientras la app esté abierta)
-function kSave() { if (!song) return; if (K.done || K.p0 <= -3.4) delete kSaved[song.id]; else kSaved[song.id] = K.p0; }
+function kSave() { if (!song || (Y.player && Y.vid)) return; if (K.done || K.p0 <= -3.4) delete kSaved[song.id]; else kSaved[song.id] = K.p0; }
 function kRestore(v) { kPause(); K.done = false; K.p0 = v; K.idx = -1; setClock(pos()); }
-function kReset() { kPause(); K.done = false; K.p0 = -3.5; K.idx = -1; setClock(-3.5); const o = lyricsEl.querySelector('.ln.now'); if (o) o.classList.remove('now'); lyricsEl.scrollTop = 0; }
-function setOff(v) { K.off = Math.round(v * 10) / 10; $('#off').textContent = (K.off > 0 ? '+' : '') + K.off.toFixed(1) + ' s'; if (K.on) tick(); }
+function kReset() {
+  if (yOn()) {   // con video: volver al inicio del video
+    kPause(); try { Y.player.seekTo(0, true); } catch {}
+    K.done = false; K.idx = -1; setClock(0);
+    const o = lyricsEl.querySelector('.ln.now'); if (o) o.classList.remove('now');
+    lyricsEl.scrollTop = 0; return;
+  }
+  kPause(); K.done = false; K.p0 = -3.5; K.idx = -1; setClock(-3.5); const o = lyricsEl.querySelector('.ln.now'); if (o) o.classList.remove('now'); lyricsEl.scrollTop = 0; }
+function setOff(v) { K.off = Math.round(v * 10) / 10; if (song && ytStore[song.id]) { ytStore[song.id].off = K.off; save('kashi.yt', ytStore); } $('#off').textContent = (K.off > 0 ? '+' : '') + K.off.toFixed(1) + ' s'; if (K.on) tick(); }
+
+/* ---------- video de YouTube (prueba): la letra sigue el tiempo del video ---------- */
+const Y = { player: null, ready: false, vid: '', failed: false };
+const ytStore = load('kashi.yt', {});   // { idCanción: { v: 'idVideo', off: segundos } }
+const yOn = () => !!(Y.player && Y.ready && Y.vid && K.on);
+const ytWanted = () => !!(K.on && song && ytStore[song.id]);
+function ytParse(str) {
+  str = (str || '').trim();
+  const m = str.match(/(?:v=|youtu\.be\/|embed\/|shorts\/|live\/)([A-Za-z0-9_-]{11})/);
+  return m ? m[1] : (/^[A-Za-z0-9_-]{11}$/.test(str) ? str : '');
+}
+function ytLoadApi() {
+  return new Promise((res, rej) => {
+    if (window.YT && window.YT.Player) return res();
+    const prev = window.onYouTubeIframeAPIReady;
+    window.onYouTubeIframeAPIReady = () => { if (prev) prev(); res(); };
+    if (!document.querySelector('script[data-yt]')) {
+      const sc = document.createElement('script');
+      sc.src = 'https://www.youtube.com/iframe_api'; sc.dataset.yt = '1'; sc.onerror = () => rej(new Error('red'));
+      document.head.appendChild(sc);
+    }
+  });
+}
+function ytDestroy() {
+  try { if (Y.player) Y.player.destroy(); } catch {}
+  Y.player = null; Y.ready = false; Y.vid = '';
+  const box = $('#ybox'); box.innerHTML = ''; box.hidden = true;
+  $('#v-song').classList.remove('hasvideo');
+}
+function yState(e) {
+  const st = e.data;
+  if (st === 1) {   // reproduciendo
+    K.run = true; K.done = false;
+    $('#play').innerHTML = ICON_PAUSE; $('#play').setAttribute('aria-label', tr('pause'));
+    lock(); cancelAnimationFrame(K.raf); tick();
+  } else if (st === 2 || st === 0) {   // en pausa o terminó
+    K.run = false; cancelAnimationFrame(K.raf); unlock();
+    $('#play').innerHTML = ICON_PLAY; $('#play').setAttribute('aria-label', tr('play'));
+    if (st === 0) K.done = true;
+    tick();
+  }
+}
+function ytFail(text) {
+  Y.failed = true; ytDestroy();
+  setStatus(text);
+}
+async function ytSync() {
+  const box = $('#ybox');
+  if (!ytWanted()) {
+    box.hidden = true; $('#v-song').classList.remove('hasvideo');
+    if (Y.player && Y.ready) { try { Y.player.pauseVideo(); } catch {} }
+    return;
+  }
+  const ent = ytStore[song.id];
+  box.hidden = false; $('#v-song').classList.add('hasvideo');
+  if (Y.player && Y.vid === ent.v) return;
+  ytDestroy(); box.hidden = false; $('#v-song').classList.add('hasvideo');
+  Y.failed = false; Y.vid = ent.v;
+  K.off = ent.off || 0; $('#off').textContent = (K.off > 0 ? '+' : '') + K.off.toFixed(1) + ' s';
+  try { await ytLoadApi(); } catch { ytFail(tr('yt_err_api')); return; }
+  if (Y.vid !== ent.v || !ytWanted()) return;
+  box.innerHTML = '<div id="ytplayer"></div>';
+  Y.player = new YT.Player('ytplayer', {
+    videoId: ent.v,
+    playerVars: { playsinline: 1, rel: 0, modestbranding: 1, origin: location.origin },
+    events: {
+      onReady: () => { Y.ready = true; tick(); },
+      onStateChange: yState,
+      onError: e => ytFail(e.data === 101 || e.data === 150 ? tr('yt_err_embed') : tr('yt_err_generic', { c: e.data }))
+    }
+  });
+}
+
 
 $('#kmode').addEventListener('click', () => {
   if (!synced) return;
@@ -527,8 +640,10 @@ $('#kmode').addEventListener('click', () => {
   $('#kmode').setAttribute('aria-pressed', K.on);
   $('#kbar').hidden = !K.on;
   lyricsEl.classList.toggle('karaoke', K.on);
-  if (K.on) { if (song && kSaved[song.id] != null) kRestore(kSaved[song.id]); else kReset(); setOff(K.off); }
-  else { kPause(); kSave(); const o = lyricsEl.querySelector('.ln.now'); if (o) o.classList.remove('now'); }
+  if (K.on) {
+    if (ytWanted()) { ytSync(); setOff(K.off); }   // con video, la posición la lleva el video
+    else { if (song && kSaved[song.id] != null) kRestore(kSaved[song.id]); else kReset(); setOff(K.off); }
+  } else { ytSync(); kPause(); kSave(); const o = lyricsEl.querySelector('.ln.now'); if (o) o.classList.remove('now'); }
 });
 $('#restart').addEventListener('click', () => { kReset(); kSave(); });
 $('#play').addEventListener('click', () => (K.run ? kPause() : kPlay()));
@@ -543,6 +658,7 @@ lyricsEl.addEventListener('click', e => {
   }
   const el = e.target.closest('.ln'); if (!el) return;
   const l = lines[+el.dataset.i]; if (!l) return;
+  if (yOn()) { try { Y.player.seekTo(Math.max(0, l.t - K.off), true); } catch {} K.done = false; K.idx = -1; setNow(l.t); setClock(l.t - K.off); return; }
   K.done = false; K.p0 = l.t - K.off; K.t0 = performance.now(); K.idx = -1;
   if (!K.run) tick(); else setNow(pos());
 });
@@ -676,6 +792,37 @@ $('#setbody').addEventListener('change', e => {
   if (f) { prefs.font = f.value; applyLyricFont(); savePrefs(); }
 });
 $('#setback').addEventListener('click', () => { setPage = 'root'; renderSettings(); });
+
+/* ---------- hoja para pegar el enlace del video ---------- */
+const ysheet = $('#ysheet');
+function placeY() {
+  const vv = window.visualViewport;
+  ysheet.style.bottom = vv ? Math.max(0, innerHeight - vv.height - vv.offsetTop) + 'px' : '0px';
+}
+if (window.visualViewport) { visualViewport.addEventListener('resize', placeY); visualViewport.addEventListener('scroll', placeY); }
+function paintY() { $('#ybtn').setAttribute('aria-pressed', String(!!(song && ytStore[song.id]))); }
+function openY() {
+  closeWord();
+  const ent = song && ytStore[song.id];
+  $('#yinput').value = ent ? 'https://youtu.be/' + ent.v : '';
+  $('#ymsg').textContent = ''; $('#yremove').hidden = !ent;
+  ysheet.hidden = false; placeY();
+}
+function closeY() { ysheet.hidden = true; }
+$('#ybtn').addEventListener('click', () => { if (ysheet.hidden) openY(); else closeY(); });
+$('#yclose').addEventListener('click', closeY);
+$('#yuse').addEventListener('click', () => {
+  const id = ytParse($('#yinput').value);
+  if (!id) { $('#ymsg').textContent = tr('yt_bad'); return; }
+  const prev = ytStore[song.id];
+  ytStore[song.id] = { v: id, off: prev && prev.v === id ? prev.off : 0 };
+  save('kashi.yt', ytStore); paintY(); closeY();
+  if (!K.on) $('#kmode').click(); else ytSync();
+});
+$('#yremove').addEventListener('click', () => {
+  delete ytStore[song.id]; save('kashi.yt', ytStore);
+  kPause(); ytDestroy(); paintY(); closeY();
+});
 
 /* ---------- botón X del buscador ---------- */
 const syncClear = () => { $('#qclear').hidden = !$('#q').value; };
