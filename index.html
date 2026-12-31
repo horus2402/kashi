@@ -29,7 +29,7 @@
         <button type="submit" data-t="btn_search">Buscar</button>
       </form>
     </header>
-    <div class="tools"><button id="paste" class="pill" type="button" data-t="paste_manual">Pegar letra manualmente</button><span id="ver">v15 · 30 dic 2026</span></div>
+    <div class="tools"><button id="paste" class="pill" type="button" data-t="paste_manual">Pegar letra manualmente</button><span id="ver">v16 · 30 dic 2026</span></div>
     <div id="results" class="list"><p class="msg" data-t="hint_search">Escribe el nombre de una canción, en japonés o en romaji. Para resultados más precisos agrega el artista.</p></div>
   </section>
 
@@ -158,6 +158,16 @@ const I18N = {
     clip_empty:'El portapapeles está vacío. Copia primero la letra.',
     clip_fail:'No se pudo leer el portapapeles. Mantén presionado el cuadro de abajo y elige Pegar.',
     no_title:'Sin título', pasted_artist:'Letra pegada',
+    sp_help:'Conecta tu cuenta de Spotify para que Kashi sepa qué canción suena y en qué segundo va. En el panel de Spotify registra la Redirect URI de abajo tal cual, y pega aquí tu Client ID.',
+    sp_clientid:'Client ID', sp_ph:'Pega aquí tu Client ID', sp_redirect:'Redirect URI (cópiala tal cual en Spotify)', sp_copy:'Copiar', sp_copied:'Copiada.',
+    sp_on:'Conectado', sp_off:'No conectado', sp_connect:'Conectar', sp_disc:'Desconectar', sp_now:'Suena ahora',
+    sp_nothing:'No hay nada sonando en Spotify.', sp_notrack:'Spotify está reproduciendo algo que no es una canción.',
+    sp_playing:'reproduciendo', sp_paused:'en pausa',
+    sp_err_cid:'Primero pega tu Client ID.', sp_err_denied:'Spotify canceló o rechazó la conexión.',
+    sp_err_state:'La respuesta de Spotify no coincide con la solicitud. Intenta conectar de nuevo.',
+    sp_err_token:'No se pudo completar la conexión con Spotify.', sp_err_auth:'La sesión con Spotify venció. Conecta de nuevo.',
+    sp_err_403:'Spotify rechazó el acceso (403). Revisa que tu cuenta esté autorizada en el panel de la app, en User Management.',
+    sp_err_429:'Spotify pidió esperar un momento (demasiadas consultas).', sp_err_net:'No se pudo consultar a Spotify. Revisa tu conexión.',
     settings:'Ajustes', language:'Idioma', appearance:'Apariencia', theme:'Tema', theme_auto:'Automático', theme_dark:'Oscuro', theme_light:'Claro',
     colors:'Colores', lyrics_style:'Letra', c_bg:'Fondo', c_surf:'Barras y tarjetas', c_line:'Líneas', c_ink:'Texto', c_dim:'Texto secundario', c_hot:'Acento',
     colors_for:'Editando los colores del tema {t}.', reset_colors:'Restaurar colores', size:'Tamaño', spacing:'Espacio entre líneas', font:'Fuente'
@@ -186,6 +196,16 @@ const I18N = {
     clip_empty:'The clipboard is empty. Copy the lyrics first.',
     clip_fail:'Could not read the clipboard. Press and hold the box below and choose Paste.',
     no_title:'Untitled', pasted_artist:'Pasted lyrics',
+    sp_help:'Connect your Spotify account so Kashi knows which song is playing and where it is. In the Spotify dashboard, register the Redirect URI below exactly as shown, and paste your Client ID here.',
+    sp_clientid:'Client ID', sp_ph:'Paste your Client ID here', sp_redirect:'Redirect URI (copy it exactly into Spotify)', sp_copy:'Copy', sp_copied:'Copied.',
+    sp_on:'Connected', sp_off:'Not connected', sp_connect:'Connect', sp_disc:'Disconnect', sp_now:'Now playing',
+    sp_nothing:'Nothing is playing on Spotify.', sp_notrack:'Spotify is playing something that is not a song.',
+    sp_playing:'playing', sp_paused:'paused',
+    sp_err_cid:'Paste your Client ID first.', sp_err_denied:'Spotify cancelled or refused the connection.',
+    sp_err_state:'Spotify’s response does not match the request. Try connecting again.',
+    sp_err_token:'Could not complete the connection with Spotify.', sp_err_auth:'The Spotify session expired. Connect again.',
+    sp_err_403:'Spotify refused access (403). Check that your account is authorized in the app dashboard, under User Management.',
+    sp_err_429:'Spotify asked to wait a moment (too many requests).', sp_err_net:'Could not reach Spotify. Check your connection.',
     settings:'Settings', language:'Language', appearance:'Appearance', theme:'Theme', theme_auto:'Automatic', theme_dark:'Dark', theme_light:'Light',
     colors:'Colors', lyrics_style:'Lyrics', c_bg:'Background', c_surf:'Bars and cards', c_line:'Lines', c_ink:'Text', c_dim:'Secondary text', c_hot:'Accent',
     colors_for:'Editing the colors of the {t} theme.', reset_colors:'Reset colors', size:'Size', spacing:'Line spacing', font:'Font'
@@ -360,7 +380,7 @@ function showTab(name) {
   for (const [k, el] of Object.entries(tabs)) el.hidden = k !== name;
   document.querySelectorAll('.tabs button').forEach(b => { if (b.dataset.tab === name) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); });
   if (name === 'favs') renderFavs();
-  if (name === 'settings') { setPage = 'root'; renderSettings(); }
+  if (name === 'settings') { setPage = 'root'; renderSettings(); } else spStop();
 }
 document.querySelectorAll('.tabs button').forEach(b => b.addEventListener('click', () => showTab(b.dataset.tab)));
 
@@ -622,25 +642,122 @@ $('#wmean').addEventListener('click', async () => {
   }
 });
 
+/* ---------- Spotify (etapa 1: conectar y mostrar "suena ahora") ---------- */
+const SP_KEY = 'kashi.spotify';
+const spLoad = () => load(SP_KEY, {});
+const spSave = o => save(SP_KEY, o);
+const spRedirect = () => new URL('./', location.href).href;   // la dirección de Kashi con barra final
+const SP_SCOPES = 'user-read-playback-state user-read-currently-playing';
+const b64url = buf => btoa(String.fromCharCode(...new Uint8Array(buf))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+const rnd = n => b64url(crypto.getRandomValues(new Uint8Array(n)));
+const mmss = ms => { const t = Math.floor((ms || 0) / 1000); return Math.floor(t / 60) + ':' + String(t % 60).padStart(2, '0'); };
+let spMsg = '', spTimer = 0;
+const spOn = () => { const st = spLoad(); return !!(st.access || st.refresh); };
+function spSetMsg(t) { spMsg = t; const el = $('#spmsg'); if (el) el.textContent = t; }
+async function spLogin() {
+  const st = spLoad(), cid = (st.clientId || '').trim();
+  if (!cid) { spSetMsg(tr('sp_err_cid')); return; }
+  const verifier = rnd(48), state = rnd(12);
+  const challenge = b64url(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(verifier)));
+  spSave({ ...st, clientId: cid, verifier, state });
+  const q = new URLSearchParams({ response_type: 'code', client_id: cid, scope: SP_SCOPES, redirect_uri: spRedirect(), code_challenge_method: 'S256', code_challenge: challenge, state });
+  location.href = 'https://accounts.spotify.com/authorize?' + q;
+}
+async function spHandleRedirect() {
+  const q = new URLSearchParams(location.search);
+  if (!q.has('code') && !q.has('error')) return;
+  const st = spLoad();
+  history.replaceState(null, '', spRedirect());
+  showTab('settings'); setPage = 'spotify';
+  if (q.has('error')) { spMsg = tr('sp_err_denied'); renderSettings(); return; }
+  if (!st.verifier || q.get('state') !== st.state) { spMsg = tr('sp_err_state'); renderSettings(); return; }
+  try {
+    const r = await fetch('https://accounts.spotify.com/api/token', {
+      method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+      body: new URLSearchParams({ grant_type: 'authorization_code', code: q.get('code'), redirect_uri: spRedirect(), client_id: st.clientId, code_verifier: st.verifier })
+    });
+    if (!r.ok) throw new Error('HTTP ' + r.status);
+    const j = await r.json();
+    spSave({ clientId: st.clientId, access: j.access_token, refresh: j.refresh_token, exp: Date.now() + j.expires_in * 1000 });
+    spMsg = '';
+  } catch (e) { spMsg = tr('sp_err_token') + ' (' + e.message + ')'; }
+  renderSettings();
+}
+async function spRefresh() {
+  const st = spLoad();
+  if (!st.refresh || !st.clientId) return null;
+  try {
+    const r = await fetch('https://accounts.spotify.com/api/token', {
+      method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+      body: new URLSearchParams({ grant_type: 'refresh_token', refresh_token: st.refresh, client_id: st.clientId })
+    });
+    if (!r.ok) { spSave({ clientId: st.clientId }); return null; }
+    const j = await r.json();
+    spSave({ ...st, access: j.access_token, exp: Date.now() + j.expires_in * 1000, refresh: j.refresh_token || st.refresh });
+    return j.access_token;
+  } catch { return null; }
+}
+async function spToken() {
+  const st = spLoad();
+  return st.access && Date.now() < (st.exp || 0) - 30000 ? st.access : await spRefresh();
+}
+// Devuelve { err } o { nothing } o { at, playing, progress, type, item }
+async function spPlayer(retry = true) {
+  const tok = await spToken();
+  if (!tok) return { err: 'auth' };
+  let r;
+  try { r = await fetch('https://api.spotify.com/v1/me/player', { headers: { Authorization: 'Bearer ' + tok } }); }
+  catch { return { err: 'net' }; }
+  const at = Date.now();
+  if (r.status === 204) return { nothing: true };
+  if (r.status === 401 && retry) { const st = spLoad(); spSave({ ...st, exp: 0 }); return spPlayer(false); }
+  if (r.status === 401) { const cur = spLoad(); spSave({ clientId: cur.clientId }); return { err: 'auth' }; }   // sesión inválida: se borra, para no insistir en bucle
+  if (r.status === 403) return { err: '403' };
+  if (r.status === 429) return { err: '429' };
+  if (!r.ok) return { err: 'net' };
+  const j = await r.json();
+  return { at, playing: !!j.is_playing, progress: j.progress_ms || 0, type: j.currently_playing_type, item: j.item || null };
+}
+function spShow(d) {
+  const box = $('#spnow'); if (!box) return;
+  if (d.err) { box.innerHTML = ''; spSetMsg(tr('sp_err_' + d.err)); if (d.err === 'auth') renderSettings(); return; }
+  spSetMsg('');
+  if (d.nothing || !d.item) { box.innerHTML = '<span>' + esc(d.type && d.type !== 'track' ? tr('sp_notrack') : tr('sp_nothing')) + '</span>'; return; }
+  const it = d.item, art = (it.artists || []).map(a => a.name).join(', ');
+  box.innerHTML = '<b>' + esc(it.name || '') + '</b><span>' + esc(art) + '</span><span>' + mmss(d.progress) + ' / ' + mmss(it.duration_ms) + ' · ' + tr(d.playing ? 'sp_playing' : 'sp_paused') + '</span>';
+}
+async function spPoll() { if (!$('#spnow') || !spOn()) return; spShow(await spPlayer()); }
+function spStop() { clearInterval(spTimer); spTimer = 0; }
+function spStart() { spStop(); spPoll(); spTimer = setInterval(spPoll, 3000); }
+
 /* ---------- ajustes ---------- */
 let setPage = 'root';
 const seg = (key, opts, cur) => '<div class="seg" data-seg="' + key + '">' +
   opts.map(([v, l]) => '<button type="button" data-v="' + v + '" aria-pressed="' + (v === cur) + '">' + esc(l) + '</button>').join('') + '</div>';
 function renderSettings() {
   $('#setback').hidden = setPage === 'root';
-  $('#settitle').textContent = setPage === 'colors' ? tr('colors') : setPage === 'lyrics' ? tr('lyrics_style') : tr('settings');
+  $('#settitle').textContent = setPage === 'colors' ? tr('colors') : setPage === 'lyrics' ? tr('lyrics_style') : setPage === 'spotify' ? 'Spotify' : tr('settings');
   let h = '';
   if (setPage === 'root') {
     h = '<div class="sgroup"><h2>' + tr('language') + '</h2><div class="srow">' + seg('lang', [['es', 'Español'], ['en', 'English']], prefs.lang) + '</div></div>' +
       '<div class="sgroup"><h2>' + tr('appearance') + '</h2>' +
       '<div class="srow col"><span>' + tr('theme') + '</span>' + seg('theme', [['auto', tr('theme_auto')], ['dark', tr('theme_dark')], ['light', tr('theme_light')]], prefs.theme) + '</div>' +
       '<button type="button" class="srow navrow" data-go="colors"><span>' + tr('colors') + '</span><span class="chev">›</span></button>' +
-      '<button type="button" class="srow navrow" data-go="lyrics"><span>' + tr('lyrics_style') + '</span><span class="chev">›</span></button></div>';
+      '<button type="button" class="srow navrow" data-go="lyrics"><span>' + tr('lyrics_style') + '</span><span class="chev">›</span></button></div>' +
+      '<div class="sgroup"><h2>Spotify</h2><button type="button" class="srow navrow" data-go="spotify"><span>Spotify</span><span class="chev">' + tr(spOn() ? 'sp_on' : 'sp_off') + ' ›</span></button></div>';
   } else if (setPage === 'colors') {
     const th = resolvedTheme(), cu = prefs.colors[th] || {};
     h = '<p class="shint">' + esc(tr('colors_for', { t: tr(th === 'dark' ? 'theme_dark' : 'theme_light').toLowerCase() })) + '</p><div class="sgroup">' +
       COLOR_KEYS.map(k => '<label class="srow"><span>' + tr('c_' + k) + '</span><input type="color" data-ck="' + k + '" value="' + (cu[k] || COLOR_DEFAULTS[th][k]) + '"></label>').join('') +
       '</div><button type="button" class="pill wide" id="creset">' + tr('reset_colors') + '</button>';
+  } else if (setPage === 'spotify') {
+    const st = spLoad(), on = spOn();
+    h = '<p class="shint">' + esc(tr('sp_help')) + '</p><div class="sgroup">' +
+      '<div class="srow col"><span>' + tr('sp_clientid') + '</span><input class="sinput" id="spcid" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="' + esc(tr('sp_ph')) + '" value="' + esc(st.clientId || '') + '"></div>' +
+      '<div class="srow col"><span>' + tr('sp_redirect') + '</span><input class="sinput" id="spred" type="text" readonly value="' + esc(spRedirect()) + '"><button type="button" class="pill" id="spcopy">' + tr('sp_copy') + '</button></div>' +
+      '<div class="srow"><span>' + tr(on ? 'sp_on' : 'sp_off') + '</span>' + (on ? '<button type="button" class="pill" id="spdisc">' + tr('sp_disc') + '</button>' : '<button type="button" class="pill go" id="spconnect">' + tr('sp_connect') + '</button>') + '</div></div>' +
+      '<p class="shint" id="spmsg">' + esc(spMsg) + '</p>' +
+      (on ? '<div class="sgroup"><h2>' + tr('sp_now') + '</h2><div class="snow" id="spnow"></div></div>' : '');
   } else {
     h = '<div class="sample"><ruby>花<rt>はな</rt></ruby>は<ruby>咲<rt>さ</rt></ruby>く　<ruby>春<rt>はる</rt></ruby>の<ruby>風<rt>かぜ</rt></ruby></div><div class="sgroup">' +
       '<div class="srow col"><div class="rowline"><span>' + tr('size') + '</span><b id="fsval">' + prefs.fs + ' px</b></div><input type="range" data-rk="fs" min="14" max="40" step="1" value="' + prefs.fs + '"></div>' +
@@ -649,8 +766,12 @@ function renderSettings() {
       FONTS.map(f => '<option value="' + esc(f.id) + '"' + (f.id === prefs.font ? ' selected' : '') + '>' + esc(f.label) + '</option>').join('') + '</select></div></div>';
   }
   $('#setbody').innerHTML = h;
+  if (setPage === 'spotify') spStart(); else spStop();
 }
 $('#setbody').addEventListener('click', e => {
+  if (e.target.closest('#spconnect')) { spLogin(); return; }
+  if (e.target.closest('#spdisc')) { const st = spLoad(); spSave({ clientId: st.clientId }); spMsg = ''; renderSettings(); return; }
+  if (e.target.closest('#spcopy')) { navigator.clipboard.writeText(spRedirect()).then(() => spSetMsg(tr('sp_copied'))).catch(() => {}); return; }
   const go = e.target.closest('[data-go]');
   if (go) { setPage = go.dataset.go; renderSettings(); $('#v-settings').scrollTop = 0; return; }
   const sb = e.target.closest('.seg button');
@@ -663,6 +784,7 @@ $('#setbody').addEventListener('click', e => {
   if (e.target.closest('#creset')) { prefs.colors[resolvedTheme()] = {}; savePrefs(); applyTheme(); renderSettings(); }
 });
 $('#setbody').addEventListener('input', e => {
+  if (e.target.id === 'spcid') { const st = spLoad(); spSave({ ...st, clientId: e.target.value.trim() }); return; }
   const c = e.target.closest('[data-ck]');
   if (c) { const th = resolvedTheme(); prefs.colors[th] = prefs.colors[th] || {}; prefs.colors[th][c.dataset.ck] = c.value; applyTheme(); savePrefs(); return; }
   const r = e.target.closest('[data-rk]');
@@ -676,6 +798,7 @@ $('#setbody').addEventListener('change', e => {
   if (f) { prefs.font = f.value; applyLyricFont(); savePrefs(); }
 });
 $('#setback').addEventListener('click', () => { setPage = 'root'; renderSettings(); });
+spHandleRedirect();   // si Spotify nos devolvió aquí después de iniciar sesión
 
 /* ---------- botón X del buscador ---------- */
 const syncClear = () => { $('#qclear').hidden = !$('#q').value; };

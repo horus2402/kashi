@@ -288,3 +288,7 @@ input[type=range]{width:100%;accent-color:var(--hot)}
 .shint{color:var(--dim);font-size:14px;line-height:1.4;margin:0 4px 12px}
 .sample{font-family:var(--jp);font-size:var(--fs);line-height:var(--lh);font-weight:500;padding:14px 16px;margin:0 0 18px;background:var(--surf);border:1px solid var(--line);border-radius:var(--r)}   /* vista previa de la letra */
 .pill.wide{width:100%;padding:12px}
+.sinput{width:100%;font:inherit;font-size:16px;padding:12px;border-radius:var(--r-sm);border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+.snow{display:flex;flex-direction:column;gap:4px;padding:14px;background:var(--surf);border:1px solid var(--line);border-radius:var(--r)}   /* "suena ahora" de Spotify */
+.snow b{font-size:17px}
+.snow span{color:var(--dim);font-size:14px}
