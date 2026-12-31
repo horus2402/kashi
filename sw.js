@@ -1,5 +1,5 @@
-const V = 'kashi-v8';
-const SHELL = ['./', './index.html', './manifest.webmanifest', './furi-worker.js', './style.css', './icon-192.png', './icon-512.png', './icon-180.png'];
+const V = 'kashi-v9';
+const SHELL = ['./', './index.html', './manifest.webmanifest', './furi-worker.js', './style.css', './icon-192.png', './icon-512.png', './icon-180.png', './js/00-core.js', './js/10-i18n.js', './js/20-theme.js', './js/30-furigana.js', './js/40-lyrics-api.js', './js/50-navigation.js', './js/51-search.js', './js/52-favorites.js', './js/60-song-view.js', './js/70-karaoke.js', './js/75-word-menu.js', './js/80-history.js', './js/82-backup.js', './js/85-spotify.js', './js/90-settings.js', './js/92-paste-and-clear.js', './js/95-device.js', './js/99-start.js'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(V).then(c => c.addAll(SHELL)).then(() => self.skipWaiting()));
