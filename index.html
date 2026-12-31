@@ -29,7 +29,7 @@
         <button type="submit" data-t="btn_search">Buscar</button>
       </form>
     </header>
-    <div class="tools"><div class="tl"><button id="paste" class="pill" type="button" data-t="paste_manual">Pegar letra manualmente</button><button id="spnowbtn" class="pill" type="button" data-t="sp_nowbtn" hidden>Lo que suena</button></div><span id="ver">v18 · 30 dic 2026</span></div>
+    <div class="tools"><div class="tl"><button id="paste" class="pill" type="button" data-t="paste_manual">Pegar letra manualmente</button><button id="spnowbtn" class="pill" type="button" data-t="sp_nowbtn" hidden>Lo que suena</button></div><span id="ver">v19 · 30 dic 2026</span></div>
     <div id="results" class="list"><p class="msg" data-t="hint_search">Escribe el nombre de una canción, en japonés o en romaji. Para resultados más precisos agrega el artista.</p></div>
   </section>
 
@@ -115,6 +115,8 @@
   </footer>
 </section>
 
+<div id="toast" class="toast" hidden></div>
+
 <div id="wsheet" hidden>
   <div class="wh">
     <div class="wt"><b id="wword"></b><span id="wread"></span></div>
@@ -134,10 +136,49 @@ const $ = s => document.querySelector(s);
 const esc = s => s.replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const DICT = 'https://cdn.jsdelivr.net/npm/kuromoji@0.1.2/dict/';
 
-/* ---------- almacenamiento local ---------- */
+/* ---------- almacenamiento ---------- */
+// Lo pequeño (ajustes) vive en localStorage. Lo grande (favoritas con furigana, historial) vive en IndexedDB,
+// que tiene muchísimo más espacio. Si algo no se puede guardar, la app lo avisa en vez de fallar en silencio.
+const BIG_KEYS = new Set(['kashi.favs', 'kashi.hist']);
+let idbOk = true, dbPromise = null, toastTimer = 0;
+function toast(msg) {
+  const t = $('#toast'); if (!t) return;
+  t.textContent = msg; t.hidden = false;
+  clearTimeout(toastTimer); toastTimer = setTimeout(() => { t.hidden = true; }, 7000);
+}
+function idbOpen() {
+  if (dbPromise) return dbPromise;
+  dbPromise = new Promise((res, rej) => {
+    if (typeof indexedDB === 'undefined') return rej(new Error('sin IndexedDB'));
+    const r = indexedDB.open('kashi', 1);
+    r.onupgradeneeded = () => r.result.createObjectStore('kv');
+    r.onsuccess = () => res(r.result);
+    r.onerror = () => rej(r.error || new Error('no se pudo abrir'));
+    r.onblocked = () => rej(new Error('bloqueada'));
+  });
+  return dbPromise;
+}
+async function idbGet(key) {
+  const db = await idbOpen();
+  return new Promise((res, rej) => { const q = db.transaction('kv').objectStore('kv').get(key); q.onsuccess = () => res(q.result); q.onerror = () => rej(q.error); });
+}
+async function idbSet(key, val) {
+  const db = await idbOpen();
+  return new Promise((res, rej) => {
+    const tx = db.transaction('kv', 'readwrite'); tx.objectStore('kv').put(val, key);
+    tx.oncomplete = () => res(); tx.onerror = () => rej(tx.error); tx.onabort = () => rej(tx.error || new Error('cancelada'));
+  });
+}
 const load = (k, d) => { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch { return d; } };
-const save = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} };
-let favs = load('kashi.favs', []);
+// devuelve una promesa que dice si se pudo guardar (true) o no (false)
+const save = (k, v) => {
+  if (BIG_KEYS.has(k) && idbOk) {
+    return idbSet(k, v).then(() => true).catch(e => { console.error(e); toast(tr('db_full')); return false; });
+  }
+  try { localStorage.setItem(k, JSON.stringify(v)); return Promise.resolve(true); }
+  catch (e) { toast(tr('db_full')); return Promise.resolve(false); }
+};
+let favs = load('kashi.favs', []);   // al arrancar, lo de versiones anteriores; storeInit() lo sustituye por lo de IndexedDB
 const prefs = Object.assign({ furi: true, fs: 22, lh: 2.35, font: 'Shippori Mincho B1', theme: 'auto', lang: 'es', colors: { dark: {}, light: {} } }, load('kashi.prefs', {}));
 prefs.colors = prefs.colors || {}; prefs.colors.dark = prefs.colors.dark || {}; prefs.colors.light = prefs.colors.light || {};
 const savePrefs = () => save('kashi.prefs', prefs);
@@ -185,6 +226,10 @@ const I18N = {
     bk_export:'Exportar copia', bk_import:'Importar copia', bk_exported:'Copia lista.', bk_bad:'Ese archivo no parece una copia de Kashi.',
     bk_summary:'El archivo trae {f} favoritas y {h} recientes.', bk_merge:'Combinar', bk_replace:'Reemplazar todo', bk_cancel:'Cancelar',
     bk_hint:'Combinar agrega las canciones del archivo sin tocar tus ajustes. Reemplazar deja todo igual que la copia.',
+    db_full:'No se pudo guardar. Es posible que el almacenamiento del teléfono esté lleno; haz una copia de seguridad.',
+    db_fallback:'El almacenamiento grande no está disponible; se usará uno más pequeño. Haz copias de seguridad con frecuencia.',
+    bk_storage:'Espacio usado: {u} de {q}.', bk_persist_yes:'Tus datos están protegidos contra el borrado automático.',
+    bk_persist_no:'iOS podría borrar estos datos si necesita espacio. Haz copias de seguridad.', bk_fail:'No se pudo importar la copia: no hay espacio suficiente.',
     settings:'Ajustes', language:'Idioma', appearance:'Apariencia', theme:'Tema', theme_auto:'Automático', theme_dark:'Oscuro', theme_light:'Claro',
     colors:'Colores', lyrics_style:'Letra', c_bg:'Fondo', c_surf:'Barras y tarjetas', c_line:'Líneas', c_ink:'Texto', c_dim:'Texto secundario', c_hot:'Acento',
     colors_for:'Editando los colores del tema {t}.', reset_colors:'Restaurar colores', size:'Tamaño', spacing:'Espacio entre líneas', font:'Fuente'
@@ -229,6 +274,10 @@ const I18N = {
     bk_export:'Export backup', bk_import:'Import backup', bk_exported:'Backup ready.', bk_bad:'That file does not look like a Kashi backup.',
     bk_summary:'The file has {f} favorites and {h} recent songs.', bk_merge:'Merge', bk_replace:'Replace everything', bk_cancel:'Cancel',
     bk_hint:'Merge adds the songs from the file without touching your settings. Replace makes everything match the backup.',
+    db_full:'Could not save. The phone storage may be full; make a backup.',
+    db_fallback:'Large storage is not available; a smaller one will be used. Make backups often.',
+    bk_storage:'Space used: {u} of {q}.', bk_persist_yes:'Your data is protected from automatic deletion.',
+    bk_persist_no:'iOS may delete this data if it needs space. Make backups.', bk_fail:'Could not import the backup: not enough space.',
     settings:'Settings', language:'Language', appearance:'Appearance', theme:'Theme', theme_auto:'Automatic', theme_dark:'Dark', theme_light:'Light',
     colors:'Colors', lyrics_style:'Lyrics', c_bg:'Background', c_surf:'Bars and cards', c_line:'Lines', c_ink:'Text', c_dim:'Secondary text', c_hot:'Accent',
     colors_for:'Editing the colors of the {t} theme.', reset_colors:'Reset colors', size:'Size', spacing:'Line spacing', font:'Font'
@@ -699,13 +748,48 @@ $('#histlist').addEventListener('click', e => {
   openSong({ ...(favs.find(f => f.id === x.id) || x) });   // si es favorita, se abre la versión guardada (con furigana)
 });
 
+/* ---------- arranque del almacenamiento y migración desde localStorage ---------- */
+async function storeMigrate(key, current) {
+  const stored = await idbGet(key), legacy = load(key, null);
+  if (Array.isArray(stored)) { if (legacy) localStorage.removeItem(key); return stored; }   // ya está en IndexedDB
+  if (Array.isArray(legacy) && legacy.length) {                                              // versión anterior: se pasa a IndexedDB
+    await idbSet(key, legacy);
+    const back = await idbGet(key);
+    if (Array.isArray(back) && back.length === legacy.length) localStorage.removeItem(key);   // solo se borra lo viejo si la copia nueva se verificó
+    return legacy;
+  }
+  return current;
+}
+async function storeInit() {
+  try {
+    favs = await storeMigrate('kashi.favs', favs);
+    hist = await storeMigrate('kashi.hist', hist);
+    if (!$('#v-favs').hidden) renderFavs();
+    if (!$('#v-history').hidden) renderHist();
+    if (song) paintFav();
+    if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});   // pide que iOS no borre estos datos solo
+  } catch (e) {
+    console.error(e); idbOk = false; toast(tr('db_fallback'));   // sin IndexedDB: se sigue con localStorage, que es más pequeño
+  }
+}
+async function bkStorInfo() {
+  const el = $('#bkstor');
+  if (!el || !navigator.storage) return;
+  try {
+    const est = navigator.storage.estimate ? await navigator.storage.estimate() : null;
+    const per = navigator.storage.persisted ? await navigator.storage.persisted() : false;
+    const mb = n => (n / 1048576).toFixed(1) + ' MB';
+    el.textContent = (est ? tr('bk_storage', { u: mb(est.usage || 0), q: mb(est.quota || 0) }) + ' ' : '') + tr(per ? 'bk_persist_yes' : 'bk_persist_no');
+  } catch {}
+}
+
 /* ---------- copia de seguridad ---------- */
 const BK_KEYS = { favs: 'kashi.favs', prefs: 'kashi.prefs', spoff: 'kashi.spoff', hist: 'kashi.hist' };
 let bkMsg = '', bkPending = null;
 function bkSetMsg(t) { bkMsg = t; const el = $('#bkmsg'); if (el) el.textContent = t; }
 function bkBuild() {
   const data = {};
-  for (const [k, key] of Object.entries(BK_KEYS)) data[k] = load(key, k === 'prefs' || k === 'spoff' ? {} : []);
+  data.favs = favs; data.hist = hist; data.prefs = load(BK_KEYS.prefs, {}); data.spoff = load(BK_KEYS.spoff, {});
   return { app: 'kashi', version: 1, exported: new Date().toISOString(), data };
 }
 async function bkExport() {
@@ -723,17 +807,20 @@ function bkParse(text) {
   if (!o || o.app !== 'kashi' || !o.data || !Array.isArray(o.data.favs || [])) return null;
   return { favs: Array.isArray(o.data.favs) ? o.data.favs : [], hist: Array.isArray(o.data.hist) ? o.data.hist : [], prefs: o.data.prefs || {}, spoff: o.data.spoff || {} };
 }
-function bkApply(mode) {
+async function bkApply(mode) {
   const b = bkPending; if (!b) return;
+  let ok = true;
   if (mode === 'replace') {
-    save(BK_KEYS.favs, b.favs); save(BK_KEYS.hist, b.hist.slice(0, 30)); save(BK_KEYS.prefs, b.prefs); save(BK_KEYS.spoff, b.spoff);
+    ok = (await save(BK_KEYS.favs, b.favs)) && (await save(BK_KEYS.hist, b.hist.slice(0, 30)));
+    save(BK_KEYS.prefs, b.prefs); save(BK_KEYS.spoff, b.spoff);
   } else {   // combinar: se agregan las del archivo; si una canción está en los dos lados, gana la del archivo
-    const curF = load(BK_KEYS.favs, []), curH = load(BK_KEYS.hist, []);
+    const curF = favs, curH = hist;
     const mergedF = [...curF.map(x => b.favs.find(y => y.id === x.id) || x), ...b.favs.filter(y => !curF.some(x => x.id === y.id))];
     const mergedH = [...curH.map(x => b.hist.find(y => y.id === x.id) || x), ...b.hist.filter(y => !curH.some(x => x.id === y.id))].sort((p, q) => (q.at || 0) - (p.at || 0)).slice(0, 30);
-    save(BK_KEYS.favs, mergedF); save(BK_KEYS.hist, mergedH);
+    ok = (await save(BK_KEYS.favs, mergedF)) && (await save(BK_KEYS.hist, mergedH));
     save(BK_KEYS.spoff, { ...b.spoff, ...load(BK_KEYS.spoff, {}) });
   }
+  if (!ok) { bkSetMsg(tr('bk_fail')); return; }   // no se recarga si algo no se guardó
   location.reload();   // se recarga para que todo use los datos nuevos
 }
 
@@ -930,7 +1017,7 @@ function renderSettings() {
       (bkPending ? '<div class="sgroup"><div class="srow col"><span>' + esc(tr('bk_summary', { f: bkPending.favs.length, h: bkPending.hist.length })) + '</span>' +
         '<div class="seg"><button type="button" id="bkmerge" aria-pressed="true">' + tr('bk_merge') + '</button><button type="button" id="bkreplace" aria-pressed="false">' + tr('bk_replace') + '</button><button type="button" id="bkcancel" aria-pressed="false">' + tr('bk_cancel') + '</button></div>' +
         '<span class="shint" style="margin:0">' + esc(tr('bk_hint')) + '</span></div></div>' : '') +
-      '<p class="shint" id="bkmsg">' + esc(bkMsg) + '</p>';
+      '<p class="shint" id="bkmsg">' + esc(bkMsg) + '</p><p class="shint" id="bkstor"></p>';
   } else if (setPage === 'spotify') {
     const st = spLoad(), on = spOn();
     h = '<p class="shint">' + esc(tr('sp_help')) + '</p><div class="sgroup">' +
@@ -948,6 +1035,7 @@ function renderSettings() {
   }
   $('#setbody').innerHTML = h;
   if (setPage === 'spotify') spStart(); else spStop();
+  if (setPage === 'backup') bkStorInfo();
   spUi();
 }
 $('#setbody').addEventListener('click', e => {
@@ -1060,6 +1148,7 @@ window.addEventListener('resize', () => { clearTimeout(recenterTimer); recenterT
 
 /* ---------- arranque ---------- */
 applyLang(); spUi();
+storeInit();   // pasa las favoritas y el historial a IndexedDB (si venían de localStorage)
 document.addEventListener('touchstart', () => {}, { passive: true }); // permite que :active (efecto al presionar) funcione en iOS
 getWorker(); // empieza a preparar el diccionario en segundo plano
 applyPrefs();
