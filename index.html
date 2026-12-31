@@ -29,7 +29,7 @@
         <button type="submit" data-t="btn_search">Buscar</button>
       </form>
     </header>
-    <div class="tools"><button id="paste" class="pill" type="button" data-t="paste_manual">Pegar letra manualmente</button><span id="ver">v16 · 30 dic 2026</span></div>
+    <div class="tools"><div class="tl"><button id="paste" class="pill" type="button" data-t="paste_manual">Pegar letra manualmente</button><button id="spnowbtn" class="pill" type="button" data-t="sp_nowbtn" hidden>Lo que suena</button></div><span id="ver">v17 · 30 dic 2026</span></div>
     <div id="results" class="list"><p class="msg" data-t="hint_search">Escribe el nombre de una canción, en japonés o en romaji. Para resultados más precisos agrega el artista.</p></div>
   </section>
 
@@ -80,6 +80,11 @@
     <button id="fav" class="ic" aria-label="Guardar en favoritas" aria-pressed="false">♡</button>
   </header>
   <div id="lyrics"></div>
+  <div id="spbar" hidden>
+    <span id="spbtxt"></span>
+    <button id="spbopen" class="pill go" type="button" data-t="sp_open">Abrir letra</button>
+    <button id="spbx" type="button" data-ta="close" aria-label="Cerrar">✕</button>
+  </div>
   <footer class="deck">
     <div id="kbar" hidden>
       <div class="kr">
@@ -168,6 +173,7 @@ const I18N = {
     sp_err_token:'No se pudo completar la conexión con Spotify.', sp_err_auth:'La sesión con Spotify venció. Conecta de nuevo.',
     sp_err_403:'Spotify rechazó el acceso (403). Revisa que tu cuenta esté autorizada en el panel de la app, en User Management.',
     sp_err_429:'Spotify pidió esperar un momento (demasiadas consultas).', sp_err_net:'No se pudo consultar a Spotify. Revisa tu conexión.',
+    sp_nowbtn:'Lo que suena', sp_bar:'Ahora suena: {t}', sp_open:'Abrir letra', sp_nolyrics:'No encontré la letra de esa canción.',
     settings:'Ajustes', language:'Idioma', appearance:'Apariencia', theme:'Tema', theme_auto:'Automático', theme_dark:'Oscuro', theme_light:'Claro',
     colors:'Colores', lyrics_style:'Letra', c_bg:'Fondo', c_surf:'Barras y tarjetas', c_line:'Líneas', c_ink:'Texto', c_dim:'Texto secundario', c_hot:'Acento',
     colors_for:'Editando los colores del tema {t}.', reset_colors:'Restaurar colores', size:'Tamaño', spacing:'Espacio entre líneas', font:'Fuente'
@@ -206,6 +212,7 @@ const I18N = {
     sp_err_token:'Could not complete the connection with Spotify.', sp_err_auth:'The Spotify session expired. Connect again.',
     sp_err_403:'Spotify refused access (403). Check that your account is authorized in the app dashboard, under User Management.',
     sp_err_429:'Spotify asked to wait a moment (too many requests).', sp_err_net:'Could not reach Spotify. Check your connection.',
+    sp_nowbtn:'Now playing', sp_bar:'Now playing: {t}', sp_open:'Open lyrics', sp_nolyrics:'I could not find lyrics for that song.',
     settings:'Settings', language:'Language', appearance:'Appearance', theme:'Theme', theme_auto:'Automatic', theme_dark:'Dark', theme_light:'Light',
     colors:'Colors', lyrics_style:'Lyrics', c_bg:'Background', c_surf:'Bars and cards', c_line:'Lines', c_ink:'Text', c_dim:'Secondary text', c_hot:'Accent',
     colors_for:'Editing the colors of the {t} theme.', reset_colors:'Reset colors', size:'Size', spacing:'Line spacing', font:'Font'
@@ -381,6 +388,7 @@ function showTab(name) {
   document.querySelectorAll('.tabs button').forEach(b => { if (b.dataset.tab === name) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); });
   if (name === 'favs') renderFavs();
   if (name === 'settings') { setPage = 'root'; renderSettings(); } else spStop();
+  if (name === 'search') spUi();
 }
 document.querySelectorAll('.tabs button').forEach(b => b.addEventListener('click', () => showTab(b.dataset.tab)));
 
@@ -454,6 +462,7 @@ function renderLyrics() {
   if (K.on) setNow(pos());
 }
 function openSong(s) {
+  spKStop();
   song = s;
   statusText = '';
   closeWord();
@@ -488,7 +497,7 @@ function openSong(s) {
   });
 }
 function closeSong() {
-  kPause(); if (K.on) kSave(); K.on = false; closeWord(); $('#v-song').hidden = true; song = null;
+  spKStop(); kPause(); if (K.on) kSave(); K.on = false; closeWord(); $('#v-song').hidden = true; song = null;
 }
 $('#back').addEventListener('click', () => history.back());
 window.addEventListener('popstate', () => { if (!$('#v-song').hidden) closeSong(); });
@@ -507,7 +516,7 @@ function endTime() {
   const d = song && Number(song.duration);
   return d && d > lastT ? d : lastT + 20;
 }
-const pos = () => (K.run ? K.p0 + (performance.now() - K.t0) / 1000 : K.p0) + K.off;
+const pos = () => spActive() ? SPS.progress + (SPS.playing ? (Date.now() - SPS.at) / 1000 : 0) + K.off : (K.run ? K.p0 + (performance.now() - K.t0) / 1000 : K.p0) + K.off;
 const fmt = s => Math.floor(s / 60) + ':' + String(Math.floor(s % 60)).padStart(2, '0');
 function setClock(p) { $('#clock').textContent = K.done ? 'Fin' : (p < 0 ? String(Math.ceil(-p)) : fmt(p)); }
 function setNow(p) {
@@ -523,12 +532,13 @@ function setNow(p) {
   }
 }
 function finish() { kPause(); K.done = true; K.p0 = endTime() - K.off; setClock(0); }
-function tick() { const p = pos(); if (K.run && p >= endTime()) { finish(); return; } setClock(p); setNow(p); if (K.run) K.raf = requestAnimationFrame(tick); }
+function tick() { const p = pos(); if (K.run && !spActive() && p >= endTime()) { finish(); return; } setClock(p); setNow(p); if (K.run) K.raf = requestAnimationFrame(tick); }
 let wl = null;
 async function lock() { try { wl = await navigator.wakeLock.request('screen'); } catch {} }
 function unlock() { try { wl && wl.release(); } catch {} wl = null; }
 document.addEventListener('visibilitychange', () => { if (K.run && document.visibilityState === 'visible') lock(); });
-function kPlay() { if (K.done) kReset(); K.t0 = performance.now(); K.run = true; $('#play').innerHTML = ICON_PAUSE; $('#play').setAttribute('aria-label', tr('pause')); lock(); tick(); }
+function kPlay() { if (spActive()) return;   // con Spotify, el play se da en Spotify
+  if (K.done) kReset(); K.t0 = performance.now(); K.run = true; $('#play').innerHTML = ICON_PAUSE; $('#play').setAttribute('aria-label', tr('pause')); lock(); tick(); }
 function kPause() {
   if (K.run) { K.p0 = K.p0 + (performance.now() - K.t0) / 1000; K.run = false; }
   cancelAnimationFrame(K.raf); unlock();
@@ -538,7 +548,7 @@ const kSaved = {};   // dónde se quedó el karaoke en cada canción (mientras l
 function kSave() { if (!song) return; if (K.done || K.p0 <= -3.4) delete kSaved[song.id]; else kSaved[song.id] = K.p0; }
 function kRestore(v) { kPause(); K.done = false; K.p0 = v; K.idx = -1; setClock(pos()); }
 function kReset() { kPause(); K.done = false; K.p0 = -3.5; K.idx = -1; setClock(-3.5); const o = lyricsEl.querySelector('.ln.now'); if (o) o.classList.remove('now'); lyricsEl.scrollTop = 0; }
-function setOff(v) { K.off = Math.round(v * 10) / 10; $('#off').textContent = (K.off > 0 ? '+' : '') + K.off.toFixed(1) + ' s'; if (K.on) tick(); }
+function setOff(v) { K.off = Math.round(v * 10) / 10; if (spActive() && song) { spOffs[song.id] = K.off; save('kashi.spoff', spOffs); } $('#off').textContent = (K.off > 0 ? '+' : '') + K.off.toFixed(1) + ' s'; if (K.on) tick(); }
 
 $('#kmode').addEventListener('click', () => {
   if (!synced) return;
@@ -547,8 +557,8 @@ $('#kmode').addEventListener('click', () => {
   $('#kmode').setAttribute('aria-pressed', K.on);
   $('#kbar').hidden = !K.on;
   lyricsEl.classList.toggle('karaoke', K.on);
-  if (K.on) { if (song && kSaved[song.id] != null) kRestore(kSaved[song.id]); else kReset(); setOff(K.off); }
-  else { kPause(); kSave(); const o = lyricsEl.querySelector('.ln.now'); if (o) o.classList.remove('now'); }
+  if (K.on) { if (song && kSaved[song.id] != null) kRestore(kSaved[song.id]); else kReset(); setOff(K.off); spKStart(); }
+  else { spKStop(); kPause(); kSave(); const o = lyricsEl.querySelector('.ln.now'); if (o) o.classList.remove('now'); }
 });
 $('#restart').addEventListener('click', () => { kReset(); kSave(); });
 $('#play').addEventListener('click', () => (K.run ? kPause() : kPlay()));
@@ -561,6 +571,7 @@ lyricsEl.addEventListener('click', e => {
     if (w) { if (w === wsel) closeWord(); else openWord(w); } else closeWord();
     return;
   }
+  if (spActive()) return;   // con Spotify no se puede saltar desde aquí
   const el = e.target.closest('.ln'); if (!el) return;
   const l = lines[+el.dataset.i]; if (!l) return;
   K.done = false; K.p0 = l.t - K.off; K.t0 = performance.now(); K.idx = -1;
@@ -730,6 +741,82 @@ async function spPoll() { if (!$('#spnow') || !spOn()) return; spShow(await spPl
 function spStop() { clearInterval(spTimer); spTimer = 0; }
 function spStart() { spStop(); spPoll(); spTimer = setInterval(spPoll, 3000); }
 
+/* ---------- Spotify (etapa 2): la letra sigue a Spotify ---------- */
+const SPS = { item: null, playing: false, progress: 0, at: 0, active: false, timer: 0, dismissed: '' };
+const spOffs = load('kashi.spoff', {});   // ajuste de tiempo por canción cuando se sigue a Spotify
+const spActive = () => !!(K.on && SPS.active);
+const normT = t => (t || '').toLowerCase().replace(/[\(\[（【].*?[\)\]）】]/g, '').replace(/[^\p{L}\p{N}]+/gu, '');
+const spArtists = it => (it.artists || []).map(a => a.name).join(', ');
+// ¿lo que suena en Spotify es la canción abierta? La duración manda; el título ayuda.
+function spMatches(it, sg) {
+  if (!it || !sg) return false;
+  const nt = normT(it.name), ns = normT(sg.title);
+  const titleOk = !!(nt && ns && (nt.includes(ns) || ns.includes(nt)));
+  if (!sg.duration) return titleOk;
+  const d = Math.abs(it.duration_ms / 1000 - sg.duration);
+  return d <= 4 || (titleOk && d <= 20);
+}
+function spBar() {
+  const bar = $('#spbar'), it = SPS.item;
+  const show = !!(K.on && song && it && !SPS.active && it.id !== SPS.dismissed);
+  bar.hidden = !show;
+  if (show) $('#spbtxt').textContent = tr('sp_bar', { t: it.name + ' — ' + spArtists(it) });
+}
+function spApply() {
+  const was = SPS.active, root = $('#v-song');
+  const match = !!(K.on && song && spMatches(SPS.item, song));
+  SPS.active = match;
+  root.classList.toggle('spmode', match);
+  if (match && !was) { K.offT = K.off; K.off = spOffs[song.id] != null ? spOffs[song.id] : 0; $('#off').textContent = (K.off > 0 ? '+' : '') + K.off.toFixed(1) + ' s'; K.done = false; K.p0 = -3.5; }
+  if (!match && was) { K.off = K.offT || 0; $('#off').textContent = (K.off > 0 ? '+' : '') + K.off.toFixed(1) + ' s'; K.run = false; cancelAnimationFrame(K.raf); unlock(); $('#play').innerHTML = ICON_PLAY; }
+  if (match) {
+    if (SPS.playing && !K.run) { K.run = true; lock(); cancelAnimationFrame(K.raf); tick(); }
+    else if (!SPS.playing && K.run) { K.run = false; cancelAnimationFrame(K.raf); unlock(); tick(); }
+    else tick();
+  }
+  spBar();
+}
+async function spPollK() {
+  if (!K.on || !song) return;
+  const d = await spPlayer();
+  if (!K.on || !song) return;
+  if (d.err) { if (d.err === 'auth') spKStop(); return; }
+  if (d.nothing || !d.item) { SPS.item = null; SPS.playing = false; }
+  else { SPS.item = d.item; SPS.playing = d.playing; SPS.progress = d.progress / 1000; SPS.at = d.at; }
+  spApply();
+}
+function spKStart() { if (!spOn()) return; clearInterval(SPS.timer); spPollK(); SPS.timer = setInterval(spPollK, 2500); }
+function spKStop() {
+  clearInterval(SPS.timer); SPS.timer = 0;
+  if (SPS.active) { SPS.active = false; K.run = false; cancelAnimationFrame(K.raf); K.off = K.offT || 0; $('#play').innerHTML = ICON_PLAY; }
+  SPS.item = null; $('#v-song').classList.remove('spmode'); $('#spbar').hidden = true;
+}
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && K.on && SPS.timer) spPollK(); });
+function spUi() { const b = $('#spnowbtn'); if (b) b.hidden = !spOn(); }
+// elige la letra que mejor encaja con lo que suena: con tiempos primero y duración parecida
+function spPick(list, it) {
+  const dur = it.duration_ms / 1000, score = x => (x.synced ? 0 : 100) + (x.duration ? Math.abs(x.duration - dur) : 50);
+  return list.slice().sort((a, b) => score(a) - score(b))[0] || null;
+}
+async function spOpenPlaying(fromBar) {
+  const say = t => { if (fromBar) $('#spbtxt').textContent = t; else { showTab('search'); $('#results').innerHTML = '<p class="msg">' + esc(t) + '</p>'; } };
+  say(tr('searching'));
+  const d = await spPlayer();
+  if (d.err) { say(tr('sp_err_' + d.err)); return; }
+  if (d.nothing || !d.item) { say(tr('sp_nothing')); return; }
+  const it = d.item, first = (it.artists || [])[0];
+  let list = [];
+  try { list = await searchSongs(it.name + ' ' + (first ? first.name : '')); if (!list.length) list = await searchSongs(it.name); }
+  catch { say(tr('net_fail')); return; }
+  const best = spPick(list, it);
+  if (!best) { say(tr('sp_nolyrics')); return; }
+  openSong(best);
+  if (best.synced && !K.on) $('#kmode').click();
+}
+$('#spnowbtn').addEventListener('click', () => spOpenPlaying(false));
+$('#spbopen').addEventListener('click', () => spOpenPlaying(true));
+$('#spbx').addEventListener('click', () => { if (SPS.item) SPS.dismissed = SPS.item.id; spBar(); });
+
 /* ---------- ajustes ---------- */
 let setPage = 'root';
 const seg = (key, opts, cur) => '<div class="seg" data-seg="' + key + '">' +
@@ -767,6 +854,7 @@ function renderSettings() {
   }
   $('#setbody').innerHTML = h;
   if (setPage === 'spotify') spStart(); else spStop();
+  spUi();
 }
 $('#setbody').addEventListener('click', e => {
   if (e.target.closest('#spconnect')) { spLogin(); return; }
@@ -865,7 +953,7 @@ window.addEventListener('resize', () => { clearTimeout(recenterTimer); recenterT
 ['gesturestart', 'gesturechange', 'gestureend'].forEach(ev => document.addEventListener(ev, e => e.preventDefault(), { passive: false }));
 
 /* ---------- arranque ---------- */
-applyLang();
+applyLang(); spUi();
 document.addEventListener('touchstart', () => {}, { passive: true }); // permite que :active (efecto al presionar) funcione en iOS
 getWorker(); // empieza a preparar el diccionario en segundo plano
 applyPrefs();

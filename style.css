@@ -118,6 +118,7 @@ a.pill{display:inline-block;text-decoration:none;color:inherit}
 
 /* Fila con "Pegar letra" y el número de versión */
 .tools{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:12px}
+.tools .tl{display:flex;flex-wrap:wrap;gap:8px}
 #ver{font-size:12px;color:var(--dim);white-space:nowrap}
 
 /* Resultados */
@@ -169,6 +170,16 @@ ruby rt{font-size:.5em;font-weight:500;color:var(--dim);letter-spacing:.02em}   
 .karaoke .ln.now rt{color:var(--ink)}
 @media (prefers-reduced-motion:reduce){.karaoke .ln{transition:none}}
 
+/* Aviso de Spotify: suena otra canción */
+#spbar{flex:none;display:flex;align-items:center;gap:10px;padding:10px calc(var(--sr) + 12px) 10px calc(var(--sl) + 12px);background:var(--surf);border-top:1px solid var(--line)}
+#spbtxt{flex:1;min-width:0;font-size:14px;line-height:1.35;overflow:hidden;text-overflow:ellipsis}
+#spbar .go{background:var(--hot);color:var(--on-hot);border-color:var(--hot)}
+#spbx{width:36px;height:36px;border-radius:var(--r-sm);color:var(--dim);font-size:16px}
+/* Siguiendo a Spotify: el play y el reinicio no se usan (se maneja todo en Spotify) */
+.spmode #play,.spmode .kr{display:none}
+.spmode #clock{grid-area:kp;justify-self:center}
+.spmode #clock::after{content:" · Spotify";font-size:12px;font-weight:500;color:var(--dim)}
+
 /* Controles de abajo */
 .deck{border-top:1px solid var(--line);background:var(--surf);padding:10px calc(var(--sr) + 12px) calc(10px + env(safe-area-inset-bottom,0px)) calc(var(--sl) + 12px);display:flex;flex-direction:column;gap:10px}
 .row{display:flex;gap:8px;justify-content:space-between}     /* fila: ふりがな, A−, A+, Karaoke */
@@ -211,6 +222,7 @@ ruby rt{font-size:.5em;font-weight:500;color:var(--dim);letter-spacing:.02em}   
   .kl{left:calc(var(--sl) + 14px);top:50%;transform:translateY(-50%);flex-direction:column;gap:6px;padding:6px 6px 10px;border-radius:40px}   /* ▶ con el reloj debajo, lado izquierdo */
   .kr{right:calc(var(--sr) + 14px);top:calc(50% - 15px);transform:translateY(-50%);padding:6px;border-radius:50%}                          /* ↺ en el lado derecho, a la altura del ▶ */
   #clock{min-width:0;text-align:center;font-size:16px}
+  .spmode #clock::after{content:"Spotify";display:block;margin-top:2px}
   #lyrics{text-align:center}                                                  /* letra centrada */
   #lyrics.karaoke{padding-left:calc(var(--sl) + 96px);padding-right:calc(var(--sr) + 96px)}   /* deja libre el lado izquierdo para ▶ y mantiene la letra centrada */
 }
