@@ -29,8 +29,13 @@
         <button type="submit" data-t="btn_search">Buscar</button>
       </form>
     </header>
-    <div class="tools"><div class="tl"><button id="paste" class="pill" type="button" data-t="paste_manual">Pegar letra manualmente</button><button id="spnowbtn" class="pill" type="button" data-t="sp_nowbtn" hidden>Lo que suena</button></div><span id="ver">v17 · 30 dic 2026</span></div>
+    <div class="tools"><div class="tl"><button id="paste" class="pill" type="button" data-t="paste_manual">Pegar letra manualmente</button><button id="spnowbtn" class="pill" type="button" data-t="sp_nowbtn" hidden>Lo que suena</button></div><span id="ver">v18 · 30 dic 2026</span></div>
     <div id="results" class="list"><p class="msg" data-t="hint_search">Escribe el nombre de una canción, en japonés o en romaji. Para resultados más precisos agrega el artista.</p></div>
+  </section>
+
+  <section id="v-history" class="view" hidden>
+    <header class="top"><h1 data-t="hist_title">Historial</h1></header>
+    <div id="histlist" class="list"></div>
   </section>
 
   <section id="v-favs" class="view" hidden>
@@ -48,6 +53,7 @@
 
   <nav class="tabs">
     <button data-tab="search" data-ta="tab_search" aria-label="Buscar" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.4 15.4L21 21"/></svg></button>
+    <button data-tab="history" data-ta="tab_history" aria-label="Historial"><svg viewBox="0 0 512 512" aria-hidden="true"><circle cx="277" cy="256" r="171" fill="none" stroke="currentColor" stroke-width="42" stroke-dasharray="940 135" stroke-linecap="butt" transform="rotate(180 277 256)"/><path d="M272 170V268L352 322" fill="none" stroke="currentColor" stroke-width="30" stroke-linecap="butt" stroke-linejoin="miter"/><path d="M22 257H192L107 342Z" fill="currentColor" stroke="none"/></svg></button>
     <button data-tab="favs" data-ta="tab_favs" aria-label="Favoritas"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg></button>
     <button data-tab="settings" data-ta="tab_settings" aria-label="Ajustes"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10.03 4.66 L10.40 1.93 L13.60 1.93 L13.97 4.66 L15.80 5.42 L18.00 3.75 L20.25 6.00 L18.58 8.20 L19.34 10.03 L22.07 10.40 L22.07 13.60 L19.34 13.97 L18.58 15.80 L20.25 18.00 L18.00 20.25 L15.80 18.58 L13.97 19.34 L13.60 22.07 L10.40 22.07 L10.03 19.34 L8.20 18.58 L6.00 20.25 L3.75 18.00 L5.42 15.80 L4.66 13.97 L1.93 13.60 L1.93 10.40 L4.66 10.03 L5.42 8.20 L3.75 6.00 L6.00 3.75 L8.20 5.42Z"/><circle cx="12" cy="12" r="3"/></svg></button>
   </nav>
@@ -174,6 +180,11 @@ const I18N = {
     sp_err_403:'Spotify rechazó el acceso (403). Revisa que tu cuenta esté autorizada en el panel de la app, en User Management.',
     sp_err_429:'Spotify pidió esperar un momento (demasiadas consultas).', sp_err_net:'No se pudo consultar a Spotify. Revisa tu conexión.',
     sp_nowbtn:'Lo que suena', sp_bar:'Ahora suena: {t}', sp_open:'Abrir letra', sp_nolyrics:'No encontré la letra de esa canción.',
+    tab_history:'Historial', hist_title:'Historial', no_hist:'Aún no has abierto ninguna canción. Las que abras aparecerán aquí.', hist_clear:'Borrar historial',
+    bk_title:'Copia de seguridad', bk_help:'Guarda en un archivo tus favoritas (con su furigana y correcciones), el historial y tus ajustes. Spotify no se incluye: tendrías que volver a conectarlo.',
+    bk_export:'Exportar copia', bk_import:'Importar copia', bk_exported:'Copia lista.', bk_bad:'Ese archivo no parece una copia de Kashi.',
+    bk_summary:'El archivo trae {f} favoritas y {h} recientes.', bk_merge:'Combinar', bk_replace:'Reemplazar todo', bk_cancel:'Cancelar',
+    bk_hint:'Combinar agrega las canciones del archivo sin tocar tus ajustes. Reemplazar deja todo igual que la copia.',
     settings:'Ajustes', language:'Idioma', appearance:'Apariencia', theme:'Tema', theme_auto:'Automático', theme_dark:'Oscuro', theme_light:'Claro',
     colors:'Colores', lyrics_style:'Letra', c_bg:'Fondo', c_surf:'Barras y tarjetas', c_line:'Líneas', c_ink:'Texto', c_dim:'Texto secundario', c_hot:'Acento',
     colors_for:'Editando los colores del tema {t}.', reset_colors:'Restaurar colores', size:'Tamaño', spacing:'Espacio entre líneas', font:'Fuente'
@@ -213,6 +224,11 @@ const I18N = {
     sp_err_403:'Spotify refused access (403). Check that your account is authorized in the app dashboard, under User Management.',
     sp_err_429:'Spotify asked to wait a moment (too many requests).', sp_err_net:'Could not reach Spotify. Check your connection.',
     sp_nowbtn:'Now playing', sp_bar:'Now playing: {t}', sp_open:'Open lyrics', sp_nolyrics:'I could not find lyrics for that song.',
+    tab_history:'History', hist_title:'History', no_hist:'You have not opened any song yet. The ones you open will show up here.', hist_clear:'Clear history',
+    bk_title:'Backup', bk_help:'Save your favorites (with their furigana and corrections), history and settings to a file. Spotify is not included: you would have to connect it again.',
+    bk_export:'Export backup', bk_import:'Import backup', bk_exported:'Backup ready.', bk_bad:'That file does not look like a Kashi backup.',
+    bk_summary:'The file has {f} favorites and {h} recent songs.', bk_merge:'Merge', bk_replace:'Replace everything', bk_cancel:'Cancel',
+    bk_hint:'Merge adds the songs from the file without touching your settings. Replace makes everything match the backup.',
     settings:'Settings', language:'Language', appearance:'Appearance', theme:'Theme', theme_auto:'Automatic', theme_dark:'Dark', theme_light:'Light',
     colors:'Colors', lyrics_style:'Lyrics', c_bg:'Background', c_surf:'Bars and cards', c_line:'Lines', c_ink:'Text', c_dim:'Secondary text', c_hot:'Accent',
     colors_for:'Editing the colors of the {t} theme.', reset_colors:'Reset colors', size:'Size', spacing:'Line spacing', font:'Font'
@@ -382,11 +398,12 @@ function parseLrc(s) {
 }
 
 /* ---------- navegación ---------- */
-const tabs = { search: $('#v-search'), favs: $('#v-favs'), settings: $('#v-settings') };
+const tabs = { search: $('#v-search'), history: $('#v-history'), favs: $('#v-favs'), settings: $('#v-settings') };
 function showTab(name) {
   for (const [k, el] of Object.entries(tabs)) el.hidden = k !== name;
   document.querySelectorAll('.tabs button').forEach(b => { if (b.dataset.tab === name) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); });
   if (name === 'favs') renderFavs();
+  if (name === 'history') renderHist();
   if (name === 'settings') { setPage = 'root'; renderSettings(); } else spStop();
   if (name === 'search') spUi();
 }
@@ -439,7 +456,7 @@ function paintFav() {
 }
 $('#fav').addEventListener('click', () => {
   if (isFav(song)) favs = favs.filter(f => f.id !== song.id);
-  else { song.tok = tokMap(); delete song.furi; favs.unshift(song); }
+  else { song.tok = tokMap(); delete song.furi; favs.unshift({ ...song }); }
   save('kashi.favs', favs); paintFav();
 });
 
@@ -464,6 +481,7 @@ function renderLyrics() {
 function openSong(s) {
   spKStop();
   song = s;
+  histAdd(s);
   statusText = '';
   closeWord();
   synced = !!s.synced;
@@ -604,6 +622,8 @@ function closeWord() {
 function persistFixes() {
   const f = favs.find(x => x.id === song.id);
   if (f) { if (song.fixes) f.fixes = song.fixes; else delete f.fixes; save('kashi.favs', favs); }
+  const hh = hist.find(x => x.id === song.id);
+  if (hh) { if (song.fixes) hh.fixes = { ...song.fixes }; else delete hh.fixes; save('kashi.hist', hist); }
 }
 function rerender() { const keep = lyricsEl.scrollTop; closeWord(); renderLyrics(); lyricsEl.scrollTop = keep; }
 $('#wclose').addEventListener('click', closeWord);
@@ -652,6 +672,70 @@ $('#wmean').addEventListener('click', async () => {
     $('#wbody').innerHTML = '<p>' + tr('dict_fail') + '</p>' + link;
   }
 });
+
+/* ---------- historial ---------- */
+let hist = load('kashi.hist', []);
+function histAdd(sg) {
+  // se guarda sin el furigana calculado (ocupa mucho); sí se guardan las correcciones
+  const e = { id: sg.id, title: sg.title, artist: sg.artist, album: sg.album || '', duration: sg.duration || 0, plain: sg.plain || '', synced: sg.synced || '', at: Date.now() };
+  if (sg.fixes && Object.keys(sg.fixes).length) e.fixes = { ...sg.fixes };
+  hist = [e, ...hist.filter(x => x.id !== sg.id)].slice(0, 30);
+  save('kashi.hist', hist);
+}
+function histWhen(at) {
+  try { return new Date(at).toLocaleString(prefs.lang === 'en' ? 'en-US' : 'es-MX', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }); } catch { return ''; }
+}
+function renderHist() {
+  const box = $('#histlist');
+  box.innerHTML = hist.length
+    ? hist.map((x, i) => '<button class="card" data-h="' + i + '"><b>' + esc(x.title) + (x.synced ? '<i>karaoke</i>' : '') + '</b><span>' + esc(x.artist) + ' · ' + esc(histWhen(x.at)) + '</span></button>').join('') +
+      '<button class="pill wide" type="button" id="histclear" style="margin-top:8px">' + tr('hist_clear') + '</button>'
+    : '<p class="msg">' + tr('no_hist') + '</p>';
+}
+$('#histlist').addEventListener('click', e => {
+  if (e.target.closest('#histclear')) { hist = []; save('kashi.hist', hist); renderHist(); return; }
+  const b = e.target.closest('[data-h]'); if (!b) return;
+  const x = hist[+b.dataset.h]; if (!x) return;
+  openSong({ ...(favs.find(f => f.id === x.id) || x) });   // si es favorita, se abre la versión guardada (con furigana)
+});
+
+/* ---------- copia de seguridad ---------- */
+const BK_KEYS = { favs: 'kashi.favs', prefs: 'kashi.prefs', spoff: 'kashi.spoff', hist: 'kashi.hist' };
+let bkMsg = '', bkPending = null;
+function bkSetMsg(t) { bkMsg = t; const el = $('#bkmsg'); if (el) el.textContent = t; }
+function bkBuild() {
+  const data = {};
+  for (const [k, key] of Object.entries(BK_KEYS)) data[k] = load(key, k === 'prefs' || k === 'spoff' ? {} : []);
+  return { app: 'kashi', version: 1, exported: new Date().toISOString(), data };
+}
+async function bkExport() {
+  const name = 'kashi-copia-' + new Date().toISOString().slice(0, 10) + '.json';
+  const file = new File([JSON.stringify(bkBuild())], name, { type: 'application/json' });
+  try {
+    if (navigator.canShare && navigator.canShare({ files: [file] })) { await navigator.share({ files: [file], title: 'Kashi' }); bkSetMsg(tr('bk_exported')); return; }
+  } catch (e) { if (e && e.name === 'AbortError') return; }
+  const a = document.createElement('a');   // respaldo: descarga directa
+  a.href = URL.createObjectURL(file); a.download = name; document.body.appendChild(a); a.click(); a.remove();
+  bkSetMsg(tr('bk_exported'));
+}
+function bkParse(text) {
+  let o; try { o = JSON.parse(text); } catch { return null; }
+  if (!o || o.app !== 'kashi' || !o.data || !Array.isArray(o.data.favs || [])) return null;
+  return { favs: Array.isArray(o.data.favs) ? o.data.favs : [], hist: Array.isArray(o.data.hist) ? o.data.hist : [], prefs: o.data.prefs || {}, spoff: o.data.spoff || {} };
+}
+function bkApply(mode) {
+  const b = bkPending; if (!b) return;
+  if (mode === 'replace') {
+    save(BK_KEYS.favs, b.favs); save(BK_KEYS.hist, b.hist.slice(0, 30)); save(BK_KEYS.prefs, b.prefs); save(BK_KEYS.spoff, b.spoff);
+  } else {   // combinar: se agregan las del archivo; si una canción está en los dos lados, gana la del archivo
+    const curF = load(BK_KEYS.favs, []), curH = load(BK_KEYS.hist, []);
+    const mergedF = [...curF.map(x => b.favs.find(y => y.id === x.id) || x), ...b.favs.filter(y => !curF.some(x => x.id === y.id))];
+    const mergedH = [...curH.map(x => b.hist.find(y => y.id === x.id) || x), ...b.hist.filter(y => !curH.some(x => x.id === y.id))].sort((p, q) => (q.at || 0) - (p.at || 0)).slice(0, 30);
+    save(BK_KEYS.favs, mergedF); save(BK_KEYS.hist, mergedH);
+    save(BK_KEYS.spoff, { ...b.spoff, ...load(BK_KEYS.spoff, {}) });
+  }
+  location.reload();   // se recarga para que todo use los datos nuevos
+}
 
 /* ---------- Spotify (etapa 1: conectar y mostrar "suena ahora") ---------- */
 const SP_KEY = 'kashi.spotify';
@@ -823,7 +907,7 @@ const seg = (key, opts, cur) => '<div class="seg" data-seg="' + key + '">' +
   opts.map(([v, l]) => '<button type="button" data-v="' + v + '" aria-pressed="' + (v === cur) + '">' + esc(l) + '</button>').join('') + '</div>';
 function renderSettings() {
   $('#setback').hidden = setPage === 'root';
-  $('#settitle').textContent = setPage === 'colors' ? tr('colors') : setPage === 'lyrics' ? tr('lyrics_style') : setPage === 'spotify' ? 'Spotify' : tr('settings');
+  $('#settitle').textContent = setPage === 'colors' ? tr('colors') : setPage === 'lyrics' ? tr('lyrics_style') : setPage === 'spotify' ? 'Spotify' : setPage === 'backup' ? tr('bk_title') : tr('settings');
   let h = '';
   if (setPage === 'root') {
     h = '<div class="sgroup"><h2>' + tr('language') + '</h2><div class="srow">' + seg('lang', [['es', 'Español'], ['en', 'English']], prefs.lang) + '</div></div>' +
@@ -831,12 +915,22 @@ function renderSettings() {
       '<div class="srow col"><span>' + tr('theme') + '</span>' + seg('theme', [['auto', tr('theme_auto')], ['dark', tr('theme_dark')], ['light', tr('theme_light')]], prefs.theme) + '</div>' +
       '<button type="button" class="srow navrow" data-go="colors"><span>' + tr('colors') + '</span><span class="chev">›</span></button>' +
       '<button type="button" class="srow navrow" data-go="lyrics"><span>' + tr('lyrics_style') + '</span><span class="chev">›</span></button></div>' +
-      '<div class="sgroup"><h2>Spotify</h2><button type="button" class="srow navrow" data-go="spotify"><span>Spotify</span><span class="chev">' + tr(spOn() ? 'sp_on' : 'sp_off') + ' ›</span></button></div>';
+      '<div class="sgroup"><h2>Spotify</h2><button type="button" class="srow navrow" data-go="spotify"><span>Spotify</span><span class="chev">' + tr(spOn() ? 'sp_on' : 'sp_off') + ' ›</span></button></div>' +
+      '<div class="sgroup"><h2>' + tr('bk_title') + '</h2><button type="button" class="srow navrow" data-go="backup"><span>' + tr('bk_title') + '</span><span class="chev">›</span></button></div>';
   } else if (setPage === 'colors') {
     const th = resolvedTheme(), cu = prefs.colors[th] || {};
     h = '<p class="shint">' + esc(tr('colors_for', { t: tr(th === 'dark' ? 'theme_dark' : 'theme_light').toLowerCase() })) + '</p><div class="sgroup">' +
       COLOR_KEYS.map(k => '<label class="srow"><span>' + tr('c_' + k) + '</span><input type="color" data-ck="' + k + '" value="' + (cu[k] || COLOR_DEFAULTS[th][k]) + '"></label>').join('') +
       '</div><button type="button" class="pill wide" id="creset">' + tr('reset_colors') + '</button>';
+  } else if (setPage === 'backup') {
+    h = '<p class="shint">' + esc(tr('bk_help')) + '</p><div class="sgroup">' +
+      '<button type="button" class="srow navrow" id="bkexport"><span>' + tr('bk_export') + '</span><span class="chev">↑</span></button>' +
+      '<button type="button" class="srow navrow" id="bkimport"><span>' + tr('bk_import') + '</span><span class="chev">↓</span></button></div>' +
+      '<input type="file" id="bkfile" accept=".json,application/json" hidden>' +
+      (bkPending ? '<div class="sgroup"><div class="srow col"><span>' + esc(tr('bk_summary', { f: bkPending.favs.length, h: bkPending.hist.length })) + '</span>' +
+        '<div class="seg"><button type="button" id="bkmerge" aria-pressed="true">' + tr('bk_merge') + '</button><button type="button" id="bkreplace" aria-pressed="false">' + tr('bk_replace') + '</button><button type="button" id="bkcancel" aria-pressed="false">' + tr('bk_cancel') + '</button></div>' +
+        '<span class="shint" style="margin:0">' + esc(tr('bk_hint')) + '</span></div></div>' : '') +
+      '<p class="shint" id="bkmsg">' + esc(bkMsg) + '</p>';
   } else if (setPage === 'spotify') {
     const st = spLoad(), on = spOn();
     h = '<p class="shint">' + esc(tr('sp_help')) + '</p><div class="sgroup">' +
@@ -857,6 +951,11 @@ function renderSettings() {
   spUi();
 }
 $('#setbody').addEventListener('click', e => {
+  if (e.target.closest('#bkexport')) { bkExport(); return; }
+  if (e.target.closest('#bkimport')) { $('#bkfile').click(); return; }
+  if (e.target.closest('#bkmerge')) { bkApply('merge'); return; }
+  if (e.target.closest('#bkreplace')) { bkApply('replace'); return; }
+  if (e.target.closest('#bkcancel')) { bkPending = null; bkMsg = ''; renderSettings(); return; }
   if (e.target.closest('#spconnect')) { spLogin(); return; }
   if (e.target.closest('#spdisc')) { const st = spLoad(); spSave({ clientId: st.clientId }); spMsg = ''; renderSettings(); return; }
   if (e.target.closest('#spcopy')) { navigator.clipboard.writeText(spRedirect()).then(() => spSetMsg(tr('sp_copied'))).catch(() => {}); return; }
@@ -881,7 +980,14 @@ $('#setbody').addEventListener('input', e => {
     $('#fsval').textContent = prefs.fs + ' px'; $('#lhval').textContent = Number(prefs.lh).toFixed(2);
   }
 });
-$('#setbody').addEventListener('change', e => {
+$('#setbody').addEventListener('change', async e => {
+  if (e.target.id === 'bkfile') {
+    const file = e.target.files && e.target.files[0]; e.target.value = '';
+    if (!file) return;
+    const parsed = bkParse(await file.text());
+    if (!parsed) { bkPending = null; bkMsg = tr('bk_bad'); } else { bkPending = parsed; bkMsg = ''; }
+    renderSettings(); return;
+  }
   const f = e.target.closest('[data-sel="font"]');
   if (f) { prefs.font = f.value; applyLyricFont(); savePrefs(); }
 });
