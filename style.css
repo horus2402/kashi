@@ -80,7 +80,8 @@
 /* ---------------------------------------------------------------------
    2. BASE
    --------------------------------------------------------------------- */
-*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;touch-action:pan-x pan-y}   /* pan = desplazarse; sin pellizco ni doble toque para hacer zoom */
+input[type=range]{touch-action:none}                                          /* los deslizadores necesitan arrastrarse libremente */
 [hidden]{display:none!important}
 html,body{height:100%;margin:0;background:var(--bg);color:var(--ink);font-family:var(--ui);overscroll-behavior:none;
           -webkit-user-select:none;user-select:none;-webkit-touch-callout:none}   /* nada se puede seleccionar... */
